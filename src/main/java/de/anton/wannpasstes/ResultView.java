@@ -193,6 +193,11 @@ public record ResultView(
                 continuing);
     }
 
+    /** Builds a single window view, e.g. for ranking lists. */
+    public static WindowView windowView(TimeWindow window, ZoneId zone, List<WeatherHour> hours) {
+        return toView(window, zone, hours);
+    }
+
     private static WindowView toView(TimeWindow window, ZoneId zone, List<WeatherHour> hours) {
         OffsetDateTime start = window.start().atZoneSameInstant(zone).toOffsetDateTime();
         OffsetDateTime end = window.end().atZoneSameInstant(zone).toOffsetDateTime();

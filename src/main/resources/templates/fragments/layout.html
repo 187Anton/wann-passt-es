@@ -25,6 +25,8 @@
             <nav class="site-nav" aria-label="Hauptnavigation">
                 <ul>
                     <li><a th:href="@{/}" th:attr="aria-current=${active == 'planning'} ? 'page' : null">Planung</a></li>
+                    <li><a th:href="@{/compare}" th:attr="aria-current=${active == 'compare'} ? 'page' : null">Orte vergleichen</a></li>
+                    <li><a th:href="@{/lobby}" th:attr="aria-current=${active == 'lobby'} ? 'page' : null">Gemeinsam planen</a></li>
                     <li><a th:href="@{/locations}" th:attr="aria-current=${active == 'locations'} ? 'page' : null">Ortssuche</a></li>
                     <li><a th:href="@{/profiles}" th:attr="aria-current=${active == 'profiles'} ? 'page' : null">Suchprofile</a></li>
                 </ul>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Orte vergleichen – Wann passt es?')}">
+    <title>Orte vergleichen – Wann passt es?</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('compare')}"></th:block>
+
+<main id="inhalt" class="container page" tabindex="-1">
+    <div class="planner">
+
+        <section id="ergebnisse" class="planner__results surface" aria-labelledby="results-heading">
+            <header class="summary">
+                <div class="summary__text">
+                    <h1 id="results-heading" class="summary__title">Orte vergleichen</h1>
+                    <p class="summary__meta">
+                        <span th:if="${periodLabel != null}" th:text="${periodLabel}">vom 01.12. bis 03.12.</span>
+                        <span th:text="${'mind. ' + minDurationMinutes + ' Min.'}">mind. 60 Min.</span>
+                        <span th:text="${activityLabel}">Spazieren gehen</span>
+                    </p>
+                </div>
+                <a class="summary__adjust" href="#suche">Suche anpassen</a>
+            </header>
+
+            <div class="notice notice--error" th:if="${compareError != null}" role="alert">
+                <p class="notice__title">Auswahl prüfen</p>
+                <p th:text="${compareError}">Bitte wähle mindestens zwei Orte aus.</p>
+            </div>
+
+            <div class="notice notice--error" th:if="${dateError != null}" role="alert">
+                <p class="notice__title">Zeitraum prüfen</p>
+                <p th:text="${dateError}">Fehler</p>
+                <p>Es wurde keine Wetterabfrage ausgeführt. <a href="#startDate">Zeitraum ändern</a></p>
+            </div>
+
+            <div class="notice notice--error" th:if="${activityError != null}" role="alert">
+                <p class="notice__title">Aktivität prüfen</p>
+                <p th:text="${activityError}">Fehler</p>
+            </div>
+
+            <div class="notice notice--error" th:if="${locationError != null}" role="alert">
+                <p class="notice__title">Ortssuche nicht verfügbar</p>
+                <p th:text="${locationError}">Fehler</p>
+            </div>
+
+            <div class="notice notice--error" th:if="${weatherError != null}" role="alert">
+                <p class="notice__title">Wetterdaten nicht verfügbar</p>
+                <p th:text="${weatherError}">Fehler</p>
+            </div>
+
+            <th:block th:if="${results != null}">
+                <h2 class="section-title">Rangliste</h2>
+                <p class="lead" th:if="${#lists.isEmpty(results)}">Für die ausgewählten Orte liegen keine Ergebnisse vor.</p>
+
+                <ol class="rank-list" th:unless="${#lists.isEmpty(results)}">
+                    <li class="rank" th:each="result : ${results}">
+                        <div class="rank__head">
+                            <span class="rank__number" th:text="${result.rank()}">1</span>
+                            <div class="rank__place">
+                                <strong class="rank__name" th:text="${result.location().name()}">Berlin</strong>
+                                <span class="rank__details"
+                                      th:text="${#strings.isEmpty(result.location().region()) ? result.location().country() : result.location().region() + ', ' + result.location().country()}">Land Berlin, Deutschland</span>
+                            </div>
+                        </div>
+                        <p class="rank__window" th:if="${result.hasWindows()}">
+                            <span class="rank__label">Bestes Zeitfenster</span>
+                            <span class="rank__range" th:text="${result.bestWindow().rangeLabel()}">17:00–24:00</span>
+                            <span class="rank__duration" th:text="${result.bestWindow().durationLabel()}">7 Std.</span>
+                        </p>
+                        <p class="rank__window rank__window--none" th:unless="${result.hasWindows()}">
+                            Im gewählten Zeitraum kein passendes Zeitfenster.
+                        </p>
+                        <p class="rank__meta" th:if="${result.hasWindows()}">
+                            <span th:text="${result.windows().size() + ' Zeitfenster'}">2 Zeitfenster</span>
+                            <span th:text="${'· zusammen ' + result.view().totalDurationLabel()}">· zusammen 7 Std.</span>
+                        </p>
+                        <a class="button button--secondary rank__action"
+                           th:href="@{${selectLinks.get(result.location().id())}}">
+                            Zeitfenster ansehen<span class="visually-hidden" th:text="${': ' + result.location().name()}"></span>
+                        </a>
+                    </li>
+                </ol>
+
+                <section class="selected-result" th:if="${selectedResult != null}" aria-labelledby="selected-heading">
+                    <header class="selected-result__head">
+                        <h2 id="selected-heading" class="section-title"
+                            th:text="${'Zeitfenster in ' + selectedName}">Zeitfenster in Berlin</h2>
+                        <p class="hint" th:text="${periodLabel}">vom 01.12. bis 03.12.</p>
+                    </header>
+
+                    <th:block th:replace="~{fragments/timeline :: timeline(${selectedResult.view()}, ${selectedName})}"></th:block>
+
+                    <div class="empty selected-result__empty" th:if="${selectedResult.view().windowCount() == 0}">
+                        <h3 class="empty__title">Kein passendes Zeitfenster</h3>
+                        <p>In <span th:text="${selectedName}">Berlin</span> erfüllt im gewählten Zeitraum kein Abschnitt
+                            von mindestens <strong th:text="${minDurationMinutes + ' Minuten'}">60 Minuten</strong> alle Wetterwünsche.</p>
+                    </div>
+
+                    <p class="hint" th:if="${!selectedResult.hasData()}">
+                        Für diesen Ort liegen im gewählten Zeitraum keine verwertbaren Wetterdaten vor.
+                    </p>
+                </section>
+            </th:block>
+
+            <div class="empty" th:if="${results == null and compareError == null and dateError == null
+                    and activityError == null and weatherError == null}">
+                <h2 class="empty__title">Wo passt es am besten?</h2>
+                <p>
+                    Wähle zwei bis fünf Orte aus. Die App zeigt dir eine gemeinsame Rangliste:
+                    welcher Ort im gewählten Zeitraum die besten Zeitfenster für deine Wetterwünsche hat.
+                </p>
+                <p class="hint">Tipp: Du kannst auch eine eigene Aktivität wie „Grillen“ vergleichen.</p>
+            </div>
+
+            <p class="results-note">
+                Bewertet werden stündliche Vorhersagewerte mit vorläufigen Beispielgrenzen.
+                Bereits vergangene Stunden werden nicht berücksichtigt.
+            </p>
+        </section>
+
+        <aside id="suche" class="planner__search surface" aria-labelledby="search-heading" tabindex="-1">
+            <h2 id="search-heading" class="panel-title">Suche</h2>
+
+            <section class="group" aria-labelledby="places-heading">
+                <h3 id="places-heading" class="group__title">Orte <span class="group__note">(2 bis 5)</span></h3>
+
+                <ul class="chosen-places" th:unless="${#lists.isEmpty(selectedPlaces)}">
+                    <li class="chosen-place" th:each="place : ${selectedPlaces}">
+                        <span class="chosen-place__text">
+                            <span class="chosen-place__name" th:text="${place.location().name()}">Berlin</span>
+                            <span class="chosen-place__details" th:text="${place.details()}">Land Berlin, Deutschland</span>
+                        </span>
+                        <a class="chosen-place__remove" th:href="@{${place.removeHref()}}"
+                           th:attr="aria-label=${'Ort ' + place.location().name() + ' entfernen'}">Entfernen</a>
+                    </li>
+                </ul>
+                <p class="hint" th:if="${#lists.isEmpty(selectedPlaces)}">
+                    Noch keine Orte ausgewählt. Suche unten nach einem Ort und füge ihn hinzu.
+                </p>
+
+                <form id="place-search-form" class="stack" role="search"
+                      th:action="@{/compare}" method="get" data-carry-from="compare-form">
+                    <div class="field">
+                        <label class="label" for="place-query">Ort hinzufügen</label>
+                        <div class="input-row">
+                            <input type="text" id="place-query" name="query" minlength="2" required
+                                   autocomplete="off" th:value="${query}"
+                                   aria-describedby="place-query-hint" placeholder="z. B. Potsdam">
+                            <button type="submit" class="button button--secondary">Suchen</button>
+                        </div>
+                        <p id="place-query-hint" class="hint">
+                            Mindestens zwei Zeichen. Ausgewählte Orte bleiben beim Suchen erhalten.
+                        </p>
+                    </div>
+                    <input type="hidden" name="locationIds" th:value="${locationIds}">
+                    <input type="hidden" th:each="field : ${context}" th:name="${field.key}" th:value="${field.value}">
+                </form>
+
+                <ul class="compare-choices" th:unless="${#lists.isEmpty(choices)}">
+                    <li th:each="choice : ${choices}">
+                        <a class="compare-choice" th:href="@{${choice.href()}}">
+                            <span class="compare-choice__text">
+                                <span class="compare-choice__name" th:text="${choice.location().name()}">Potsdam</span>
+                                <span class="compare-choice__details" th:text="${choice.details()}">Brandenburg, Deutschland</span>
+                            </span>
+                            <span class="compare-choice__add">Hinzufügen</span>
+                        </a>
+                    </li>
+                </ul>
+                <p class="hint" th:if="${searchPerformed and #lists.isEmpty(choices) and locationError == null}">
+                    Keine passenden Orte gefunden. Prüfe die Schreibweise.
+                </p>
+            </section>
+
+            <form id="compare-form" class="plan-form" th:action="@{/compare}" method="get" data-loading-form>
+                <input type="hidden" name="locationIds" th:value="${locationIds}">
+
+                <fieldset class="group">
+                    <legend class="group__title">Zeitraum</legend>
+                    <div class="date-row">
+                        <div class="field">
+                            <label class="label" for="startDate">Von</label>
+                            <input type="date" id="startDate" name="startDate" th:value="${startDate}"
+                                   th:min="${minSearchDate}" th:max="${maxSearchDate}"
+                                   th:attr="aria-invalid=${dateError != null} ? 'true' : null"
+                                   aria-describedby="date-hint">
+                        </div>
+                        <div class="field">
+                            <label class="label" for="endDate">Bis</label>
+                            <input type="date" id="endDate" name="endDate" th:value="${endDate}"
+                                   th:min="${minSearchDate}" th:max="${maxSearchDate}"
+                                   th:attr="aria-invalid=${dateError != null} ? 'true' : null"
+                                   aria-describedby="date-hint">
+                        </div>
+                    </div>
+                    <p id="date-hint" class="hint">Heute und die folgenden sechs Tage. Ohne Angabe nur heute.</p>
+                    <p class="field-error" th:if="${dateError != null}" th:text="${dateError}"></p>
+                </fieldset>
+
+                <div class="group">
+                    <div class="field">
+                        <label class="label" for="activity">Aktivität</label>
+                        <select id="activity" name="activity" data-activity-select>
+                            <option th:each="option : ${activities}" th:value="${option.name()}"
+                                    th:text="${option.label}" th:selected="${option == activity}">Spazieren gehen</option>
+                        </select>
+                    </div>
+                    <div class="field" th:classappend="${!activity.custom} ? 'js-collapsible' : ''"
+                         data-custom-activity-field>
+                        <label class="label" for="customActivityName">Eigene Aktivität</label>
+                        <input type="text" id="customActivityName" name="customActivityName"
+                               maxlength="60" autocomplete="off" th:value="${customActivityName}"
+                               th:attr="aria-invalid=${activityError != null} ? 'true' : null"
+                               placeholder="z. B. Grillen">
+                        <p class="hint">Wird nur verwendet, wenn oben „Eigene Aktivität“ gewählt ist.</p>
+                        <p class="field-error" th:if="${activityError != null}" th:text="${activityError}"></p>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="minDurationMinutes">Mindestdauer (Minuten)</label>
+                        <input type="number" id="minDurationMinutes" name="minDurationMinutes"
+                               min="1" step="1" inputmode="numeric" required th:value="${minDurationMinutes}">
+                    </div>
+                </div>
+
+                <fieldset id="wetterwuensche" class="group">
+                    <legend class="group__title">Wetterwünsche</legend>
+                    <fieldset th:replace="~{fragments/layout :: choices('Temperatur', 'temperaturePreference',
+                              ${temperaturePreferences}, ${temperaturePreference})}"></fieldset>
+                    <fieldset th:replace="~{fragments/layout :: choices('Wind', 'windPreference',
+                              ${windPreferences}, ${windPreference})}"></fieldset>
+                    <fieldset th:replace="~{fragments/layout :: choices('Niederschlag', 'precipitationPreference',
+                              ${precipitationPreferences}, ${precipitationPreference})}"></fieldset>
+                </fieldset>
+
+                <div class="submit-bar">
+                    <button type="submit" class="button button--primary button--block" data-loading-text="Vergleich läuft …">
+                        Orte vergleichen
+                    </button>
+                </div>
+            </form>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

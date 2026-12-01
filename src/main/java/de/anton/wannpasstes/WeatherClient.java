@@ -7,6 +7,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -22,7 +25,13 @@ public class WeatherClient {
 
     private static final Logger log = LoggerFactory.getLogger(WeatherClient.class);
 
+    private static final JsonMapper OBJECT_MAPPER = JsonMapper.builder().build();
+
     private final RestClient restClient;
+
+    /** A coordinate pair used for a batched weather request. */
+    public record Coordinates(double latitude, double longitude) {
+    }
 
     public WeatherClient() {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
@@ -33,6 +42,7 @@ public class WeatherClient {
 
         restClient = RestClient.builder()
                 .baseUrl("https://api.open-meteo.com")
+                .defaultHeader("User-Agent", "WannPasstEs/1.0 (local weather planner)")
                 .requestFactory(requestFactory)
                 .build();
     }
@@ -61,6 +71,65 @@ public class WeatherClient {
             throw new RestClientException("Weather API returned no hourly data");
         }
         return toWeatherHours(response.hourly(), zone);
+    }
+
+    /**
+     * Fetches the forecast for several coordinates with a single Open-Meteo
+     * request. The API answers with one object per coordinate (or a single
+     * object for one coordinate); results are aligned with the input order.
+     */
+    public List<List<WeatherHour>> fetchForecasts(List<Coordinates> coordinates, ZoneId zone) {
+        if (coordinates == null || coordinates.isEmpty()) {
+            return List.of();
+        }
+
+        String latitudes = coordinates.stream()
+                .map(coordinate -> Double.toString(coordinate.latitude()))
+                .collect(java.util.stream.Collectors.joining(","));
+        String longitudes = coordinates.stream()
+                .map(coordinate -> Double.toString(coordinate.longitude()))
+                .collect(java.util.stream.Collectors.joining(","));
+
+        JsonNode body = restClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/v1/forecast")
+                        .queryParam("latitude", latitudes)
+                        .queryParam("longitude", longitudes)
+                        .queryParam("hourly", "temperature_2m,wind_speed_10m,precipitation,weather_code")
+                        .queryParam("temperature_unit", "celsius")
+                        .queryParam("wind_speed_unit", "kmh")
+                        .queryParam("precipitation_unit", "mm")
+                        .queryParam("timeformat", "unixtime")
+                        .queryParam("timezone", zone.getId())
+                        .queryParam("forecast_days", 7)
+                        .build())
+                .retrieve()
+                .body(JsonNode.class);
+
+        if (body == null) {
+            throw new RestClientException("Weather API returned no data");
+        }
+
+        List<JsonNode> nodes = new ArrayList<>();
+        if (body.isArray()) {
+            body.forEach(nodes::add);
+        } else {
+            nodes.add(body);
+        }
+        if (nodes.size() != coordinates.size()) {
+            log.warn("Weather API returned {} results for {} coordinates", nodes.size(), coordinates.size());
+        }
+
+        List<List<WeatherHour>> forecasts = new ArrayList<>();
+        for (int i = 0; i < coordinates.size(); i++) {
+            if (i >= nodes.size()) {
+                forecasts.add(List.of());
+                continue;
+            }
+            OpenMeteoResponse response = OBJECT_MAPPER.convertValue(nodes.get(i), OpenMeteoResponse.class);
+            forecasts.add(response.hourly() == null ? List.of() : toWeatherHours(response.hourly(), zone));
+        }
+        return forecasts;
     }
 
     /**

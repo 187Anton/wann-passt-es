@@ -20,7 +20,7 @@ public class GeocodingClient {
         requestFactory.setConnectTimeout(Duration.ofSeconds(5));
         requestFactory.setReadTimeout(Duration.ofSeconds(10));
 
-        restClient = RestClient.builder().baseUrl("https://geocoding-api.open-meteo.com").requestFactory(requestFactory).build();
+        restClient = RestClient.builder().baseUrl("https://geocoding-api.open-meteo.com").defaultHeader("User-Agent", "WannPasstEs/1.0 (local weather planner)").requestFactory(requestFactory).build();
     }
 
     GeocodingClient(RestClient restClient) {
