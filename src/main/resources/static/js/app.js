@@ -81,10 +81,42 @@
         select.addEventListener('change', sync);
     }
 
+    /** Copies the join link to the clipboard; works without JavaScript by selecting it manually. */
+    function copyFromButton(button) {
+        var field = document.getElementById(button.dataset.copyTarget);
+        if (!field) {
+            return;
+        }
+        var original = button.textContent;
+        function done() {
+            button.textContent = 'Kopiert';
+            window.setTimeout(function () {
+                button.textContent = original;
+            }, 2000);
+        }
+        field.focus();
+        field.select();
+        field.setSelectionRange(0, field.value.length);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(field.value).then(done, function () {
+                document.execCommand('copy');
+                done();
+            });
+        } else {
+            document.execCommand('copy');
+            done();
+        }
+    }
+
     document.querySelectorAll('form[data-carry-from]').forEach(carryCurrentValues);
     document.querySelectorAll('form[data-confirm]').forEach(confirmBeforeSubmit);
     document.querySelectorAll('form[data-loading-form]').forEach(showLoadingState);
     document.querySelectorAll('select[data-activity-select]').forEach(toggleCustomActivityField);
+    document.querySelectorAll('[data-copy-target]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            copyFromButton(button);
+        });
+    });
 
     var startDate = document.getElementById('startDate');
     var endDate = document.getElementById('endDate');

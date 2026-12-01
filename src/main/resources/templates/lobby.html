@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gemeinsame Planung – Wann passt es?')}">
+    <title>Gemeinsame Planung – Wann passt es?</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('lobby')}"></th:block>
+
+<main id="inhalt" class="container container--narrow page" tabindex="-1">
+    <header class="page-head">
+        <p class="back-link"><a th:href="@{/lobby}">← Zur Übersicht</a></p>
+        <h1 class="page-title" th:text="${planning.hostName}">Grillabend im Park</h1>
+        <p class="summary__meta">
+            <span th:text="${planning.activityLabel}">Grillen</span>
+            <span th:text="${periodLabel}">am 01.12.</span>
+            <span th:text="${'mind. ' + planning.minDurationMinutes + ' Min.'}">mind. 60 Min.</span>
+        </p>
+    </header>
+
+    <div class="stack">
+        <div class="notice notice--error" th:if="${hostError != null}" role="alert">
+            <p th:text="${hostError}">Hinweis</p>
+        </div>
+
+        <section class="surface stack" aria-labelledby="join-heading">
+            <h2 id="join-heading" class="panel-title">Beitritt</h2>
+            <div class="join-card">
+                <div class="join-card__link field">
+                    <label class="label" for="join-link">Beitrittslink</label>
+                    <div class="input-row">
+                        <input type="text" id="join-link" class="join-link" readonly
+                               th:value="${joinUrl}" aria-describedby="join-hint">
+                        <button type="button" class="button button--secondary"
+                                data-copy-target="join-link">Kopieren</button>
+                    </div>
+                    <p id="join-hint" class="hint">
+                        Diesen Link oder den QR-Code an die Teilnehmenden weitergeben.
+                        Er zeigt auf die Adresse, über die du diese Seite geöffnet hast.
+                    </p>
+                    <p class="hint" th:text="${'Gültig bis ' + expiresLabel + '.'}">Gültig bis 08.12.2026.</p>
+                </div>
+                <figure class="join-card__qr">
+                    <img th:src="@{${qrPath}}" width="200" height="200"
+                         alt="QR-Code mit dem Beitrittslink" loading="lazy">
+                    <figcaption class="hint">QR-Code scannen</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section class="surface stack" aria-labelledby="participants-heading">
+            <div class="section-head">
+                <h2 id="participants-heading" class="panel-title">Teilnehmende</h2>
+                <span class="count-badge"
+                      th:text="${planning.participants.size() + (planning.participants.size() == 1 ? ' Person' : ' Personen')}">2 Personen</span>
+            </div>
+
+            <ul class="participant-list" th:unless="${#lists.isEmpty(planning.participants)}">
+                <li class="participant" th:each="participant : ${planning.participants}">
+                    <span class="participant__name" th:text="${participant.name}">Anna</span>
+                    <span class="participant__place" th:text="${participant.locationName}">Potsdam</span>
+                </li>
+            </ul>
+
+            <p class="hint" th:if="${#lists.isEmpty(planning.participants)}">
+                Noch niemand beigetreten. Teile den Beitrittslink oder lass den QR-Code scannen.
+            </p>
+        </section>
+
+        <section id="auswertung" class="surface stack" aria-labelledby="evaluation-heading" tabindex="-1">
+            <h2 id="evaluation-heading" class="panel-title">Auswertung</h2>
+
+            <div class="notice notice--error" th:if="${evaluationError != null}" role="alert">
+                <p th:text="${evaluationError}">Die Wetterdaten konnten nicht geladen werden.</p>
+            </div>
+
+            <th:block th:if="${canEvaluate and evaluation != null}">
+                <p class="lead" th:text="${'Treffpunkt-Vorschläge für ' + periodLabel + ', sortiert nach Wetter.'}">
+                    Treffpunkt-Vorschläge, sortiert nach Wetter.
+                </p>
+                <th:block th:replace="~{fragments/lobby :: evaluation(${evaluation})}"></th:block>
+                <p class="hint">
+                    „Fair“ heißt: Der weiteste Weg eines Teilnehmenden ist so kurz wie möglich.
+                    Entfernungen sind Luftlinien, keine Fahrstrecken.
+                </p>
+            </th:block>
+
+            <th:block th:if="${canEvaluate and !planning.hasEvaluationStarted()}">
+                <p>
+                    Es sind genug Startorte vorhanden. Starte die Auswertung, um faire Treffpunkte
+                    und das Wetter dort zu berechnen.
+                </p>
+                <form th:action="@{/lobby/{id}/evaluate(id=${planning.id})}" method="post"
+                      th:if="${evaluationError == null}" data-loading-form>
+                    <button type="submit" class="button button--primary"
+                            data-loading-text="Auswertung läuft …">Auswertung starten</button>
+                </form>
+            </th:block>
+
+            <p class="hint" th:if="${!canEvaluate}">
+                Sobald mindestens zwei Personen beigetreten sind, kannst du die Auswertung starten.
+                Dafür genügen Name und Startort, eine genaue Adresse wird nicht gespeichert.
+            </p>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

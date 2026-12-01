@@ -37,7 +37,11 @@ public class GlobalExceptionHandler {
             Map.entry("startDate", "Startdatum"),
             Map.entry("endDate", "Enddatum"),
             Map.entry("id", "Suchprofil"),
-            Map.entry("profileId", "Suchprofil"));
+            Map.entry("profileId", "Suchprofil"),
+            Map.entry("hostName", "Name der Planung"),
+            Map.entry("participantName", "Name"),
+            Map.entry("place", "Startort"),
+            Map.entry("customActivityName", "Eigene Aktivität"));
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ModelAndView handleTypeMismatch(MethodArgumentTypeMismatchException exception) {
@@ -73,6 +77,28 @@ public class GlobalExceptionHandler {
                 "Dieses Suchprofil gibt es nicht (mehr). Vielleicht wurde es bereits gelöscht.");
         view.addObject("backHref", "/profiles");
         view.addObject("backLabel", "Zu den Suchprofilen");
+        return view;
+    }
+
+    @ExceptionHandler(PlanningNotFoundException.class)
+    public ModelAndView handlePlanningNotFound() {
+        ModelAndView view = page(HttpStatus.NOT_FOUND,
+                "Planung nicht gefunden",
+                "Diese gemeinsame Planung gibt es nicht (mehr). "
+                        + "Vielleicht ist der Link unvollständig oder die Planung wurde gelöscht.");
+        view.addObject("backHref", "/lobby");
+        view.addObject("backLabel", "Zu „Gemeinsam planen“");
+        return view;
+    }
+
+    @ExceptionHandler(PlanningExpiredException.class)
+    public ModelAndView handlePlanningExpired() {
+        ModelAndView view = page(HttpStatus.GONE,
+                "Planung abgelaufen",
+                "Diese gemeinsame Planung ist nicht mehr verfügbar. "
+                        + "Bitte frage nach einem neuen Beitrittslink.");
+        view.addObject("backHref", "/lobby");
+        view.addObject("backLabel", "Zu „Gemeinsam planen“");
         return view;
     }
 

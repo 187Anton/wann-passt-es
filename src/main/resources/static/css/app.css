@@ -1416,6 +1416,120 @@ body.is-loading .planner__results {
     padding-block: var(--s2);
 }
 
+/* ---------- Shared planning (lobby) ---------- */
+
+.eyebrow {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--slate);
+}
+
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s2);
+}
+
+.count-badge {
+    padding: var(--s1) var(--s3);
+    border-radius: var(--r-control);
+    background: var(--haze);
+    font-size: 14px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+}
+
+.join-card {
+    display: grid;
+    gap: var(--s4);
+}
+
+.join-card__link {
+    min-width: 0;
+}
+
+.join-card__qr {
+    display: grid;
+    justify-items: center;
+    gap: var(--s1);
+}
+
+.join-card__qr img {
+    width: 100%;
+    max-width: 200px;
+    height: auto;
+    border-radius: var(--r-control);
+}
+
+.join-link {
+    font-variant-numeric: normal;
+}
+
+.participant-list {
+    display: grid;
+}
+
+.participant {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s1) var(--s4);
+    padding-block: var(--s3);
+    border-top: 1px solid var(--haze);
+}
+
+.participant:first-child {
+    border-top: 0;
+}
+
+.participant__name {
+    font-weight: 600;
+}
+
+.participant__place {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--slate);
+}
+
+.distances {
+    display: grid;
+    gap: var(--s1);
+    padding-top: var(--s2);
+    border-top: 1px solid var(--haze);
+}
+
+.distances > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s1) var(--s4);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.distances dt {
+    color: var(--slate);
+}
+
+.distances dd {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.lobby-steps__list {
+    display: grid;
+    gap: var(--s2);
+    padding-left: var(--s5);
+    list-style: decimal;
+}
+
 /* ---------- Wider screens ---------- */
 
 @media (min-width: 600px) {
@@ -1429,6 +1543,11 @@ body.is-loading .planner__results {
 
     .surface {
         padding: var(--s5);
+    }
+
+    .join-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
     }
 
     .summary__title {

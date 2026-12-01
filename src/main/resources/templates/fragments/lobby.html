@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Shared evaluation of a lobby: one to three real places, ranked by their best
+  suitable window, with every participant's straight-line distance.
+-->
+<th:block th:fragment="evaluation(evaluation)">
+    <ol class="rank-list" th:unless="${#lists.isEmpty(evaluation.candidates())}">
+        <li class="rank" th:each="candidate : ${evaluation.candidates()}">
+            <div class="rank__head">
+                <span class="rank__number" th:text="${candidate.rank()}">1</span>
+                <div class="rank__place">
+                    <strong class="rank__name" th:text="${candidate.place().name()}">Kassel</strong>
+                    <span class="rank__details"
+                          th:text="${candidate.place().country() == 'DE' ? 'Deutschland'
+                                  : (candidate.place().country() == 'AT' ? 'Österreich' : 'Schweiz')}">Deutschland</span>
+                </div>
+            </div>
+
+            <p class="rank__window" th:if="${candidate.hasWindows()}">
+                <span class="rank__label">Bestes Zeitfenster</span>
+                <span class="rank__range" th:text="${candidate.bestWindow().rangeLabel()}">17:00–24:00</span>
+                <span class="rank__duration" th:text="${candidate.bestWindow().durationLabel()}">7 Std.</span>
+            </p>
+            <p class="rank__window rank__window--none" th:unless="${candidate.hasWindows()}">
+                Kein passendes Zeitfenster im gewählten Zeitraum.
+            </p>
+            <p class="rank__meta" th:if="${candidate.hasWindows()}">
+                <span th:text="${candidate.view().windowCount() + ' Zeitfenster'}">2 Zeitfenster</span>
+                <span th:text="${'· zusammen ' + candidate.view().totalDurationLabel()}">· zusammen 7 Std.</span>
+            </p>
+
+            <dl class="distances">
+                <div th:each="distance : ${candidate.distances()}">
+                    <dt th:text="${'Luftlinie ab ' + distance.participantName()}">Luftlinie ab Anna</dt>
+                    <dd th:text="${distance.label()}">123,4 km</dd>
+                </div>
+            </dl>
+        </li>
+    </ol>
+
+    <p class="hint" th:if="${#lists.isEmpty(evaluation.candidates())}">
+        Es konnten keine Vorschläge berechnet werden. Bitte prüfe die Startorte.
+    </p>
+</th:block>
+
+</body>
+</html>
