@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gemeinsam planen – Wann passt es?')}">
+    <title>Gemeinsam planen – Wann passt es?</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('plans')}"></th:block>
+
+<main id="inhalt" class="container container--narrow page" tabindex="-1">
+    <header class="page-head">
+        <h1 class="page-title">Gemeinsam planen</h1>
+        <p class="lead">
+            Lege eine Planung an und teile den Link. Wer mitkommt, gibt Namen und Startort ein.
+            Die App schlägt dann Orte zwischen euch vor und vergleicht dort das Wetter.
+        </p>
+    </header>
+
+    <div class="edit-layout">
+        <div class="notice notice--error" th:if="${formHasErrors}" role="alert">
+            <p class="notice__title">Die Planung wurde noch nicht angelegt.</p>
+            <p>Bitte prüfe die markierten Angaben. Deine Eingaben bleiben erhalten.</p>
+        </div>
+
+        <ol class="steps surface" aria-label="So funktioniert es">
+            <li><strong>Anlegen:</strong> Aktivität, Zeitraum und deinen Namen festlegen.</li>
+            <li><strong>Einladen:</strong> Link oder QR-Code teilen. Beitreten geht ohne Konto, nur mit Name und Ort.</li>
+            <li><strong>Auswerten:</strong> Ab zwei Startorten schlägt die App bis zu drei Orte dazwischen vor –
+                mit Wetter-Rangliste und Entfernung für alle.</li>
+        </ol>
+
+        <form class="surface edit-form" th:action="@{/plans}" method="post">
+            <h2 class="panel-title">Neue Planung</h2>
+
+            <div class="field">
+                <label class="label" for="hostName">Dein Anzeigename</label>
+                <input type="text" id="hostName" name="hostName" maxlength="40" required autocomplete="nickname"
+                       th:value="${hostName}" placeholder="z. B. Anna"
+                       th:attr="aria-invalid=${hostNameError != null} ? 'true' : null"
+                       aria-describedby="hostName-hint">
+                <p id="hostName-hint" class="hint">Die Teilnehmenden sehen, wer sie eingeladen hat.</p>
+                <p class="field-error" th:if="${hostNameError != null}" th:text="${hostNameError}"></p>
+            </div>
+
+            <fieldset class="group">
+                <legend class="group__title">Zeitraum</legend>
+                <div class="date-row">
+                    <div class="field">
+                        <label class="label" for="startDate">Von</label>
+                        <input type="date" id="startDate" name="startDate" th:value="${startDate}"
+                               th:min="${minSearchDate}" th:max="${maxSearchDate}"
+                               th:attr="aria-invalid=${dateError != null} ? 'true' : null"
+                               aria-describedby="date-hint">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="endDate">Bis</label>
+                        <input type="date" id="endDate" name="endDate" th:value="${endDate}"
+                               th:min="${minSearchDate}" th:max="${maxSearchDate}"
+                               th:attr="aria-invalid=${dateError != null} ? 'true' : null"
+                               aria-describedby="date-hint">
+                    </div>
+                </div>
+                <p id="date-hint" class="hint">Heute und die folgenden sechs Tage (deutsche Zeit).</p>
+                <p class="field-error" th:if="${dateError != null}" th:text="${dateError}"></p>
+            </fieldset>
+
+            <div class="group">
+                <div th:replace="~{fragments/layout :: activityFields(${activities}, ${activity},
+                          ${activityName}, ${activityNameError}, ${templateLinks})}"></div>
+                <div class="field">
+                    <label class="label" for="minDurationMinutes">Mindestdauer (Minuten)</label>
+                    <input type="number" id="minDurationMinutes" name="minDurationMinutes"
+                           min="1" step="1" inputmode="numeric" required th:value="${minDurationMinutes}">
+                </div>
+            </div>
+
+            <fieldset class="group">
+                <legend class="group__title">Wetterwünsche</legend>
+                <fieldset th:replace="~{fragments/layout :: choices('Temperatur', 'temperaturePreference',
+                          ${temperaturePreferences}, ${temperaturePreference})}"></fieldset>
+                <fieldset th:replace="~{fragments/layout :: choices('Wind', 'windPreference',
+                          ${windPreferences}, ${windPreference})}"></fieldset>
+                <fieldset th:replace="~{fragments/layout :: choices('Niederschlag', 'precipitationPreference',
+                          ${precipitationPreferences}, ${precipitationPreference})}"></fieldset>
+            </fieldset>
+
+            <div class="form-actions">
+                <button type="submit" class="button button--primary">Planung anlegen</button>
+            </div>
+            <p class="hint">
+                Die Planung ist sieben Tage gültig und wird danach gelöscht. Startorte werden nur als Ort
+                gespeichert, ohne Adresse.
+            </p>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

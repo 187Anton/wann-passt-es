@@ -23,14 +23,14 @@
         <div class="surface empty" th:if="${#lists.isEmpty(profiles)}">
             <h2 class="empty__title">Noch keine Suchprofile gespeichert</h2>
             <p>
-                Stelle auf der Planungsseite Ort, Aktivität, Mindestdauer und Wetterwünsche ein
+                Stelle auf der Planungsseite Ort, Aktivität (auch eine eigene), Mindestdauer und Wetterwünsche ein
                 und speichere die Auswahl unter einem Namen.
             </p>
             <a class="button button--primary" th:href="@{/}">Zur Planung</a>
         </div>
 
         <ul class="surface profile-list" th:if="${not #lists.isEmpty(profiles)}">
-            <li class="profile" th:each="profile : ${profiles}">
+            <li class="profile" th:each="profile, iteration : ${profiles}">
                 <div class="profile__main">
                     <h2 class="profile__name" th:text="${profile.name}">Abendrunde</h2>
                     <p class="profile__place">
@@ -40,14 +40,7 @@
                 </div>
                 <div class="profile__actions">
                     <a class="button button--primary"
-                       th:href="@{/(
-                            locationId=${profile.locationId},
-                            activity=${profile.activity.name()},
-                            minDurationMinutes=${profile.minDurationMinutes},
-                            temperaturePreference=${profile.temperaturePreference.name()},
-                            windPreference=${profile.windPreference.name()},
-                            precipitationPreference=${profile.precipitationPreference.name()}
-                       )}">Profil verwenden<span class="visually-hidden" th:text="${': ' + profile.name}"></span></a>
+                       th:href="@{${useHrefs[iteration.index]}}">Profil verwenden<span class="visually-hidden" th:text="${': ' + profile.name}"></span></a>
                     <a class="button button--quiet"
                        th:href="@{/profiles/{id}/edit(id=${profile.id})}">Bearbeiten<span class="visually-hidden" th:text="${': ' + profile.name}"></span></a>
                     <form class="profile__delete" th:action="@{/profiles/delete}" method="post"
@@ -59,7 +52,7 @@
                 <dl class="profile__details">
                     <div>
                         <dt>Aktivität</dt>
-                        <dd th:text="${profile.activity.label}">Radfahren</dd>
+                        <dd th:text="${profile.activityLabel}">Radfahren</dd>
                     </div>
                     <div>
                         <dt>Mindestdauer</dt>

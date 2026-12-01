@@ -39,6 +39,8 @@ public class SearchProfileEditController {
             @RequestParam(name = "locationId", required = false) Integer locationId,
             @RequestParam(name = "locationName", required = false) String locationName,
             @RequestParam(name = "activity", required = false) Activity activity,
+            @RequestParam(name = "activityName", required = false) String activityName,
+            @RequestParam(name = "template", required = false) ActivityTemplate template,
             @RequestParam(name = "minDurationMinutes", required = false) Integer minDurationMinutes,
             @RequestParam(name = "temperaturePreference", required = false)
             TemperaturePreference temperaturePreference,
@@ -56,11 +58,21 @@ public class SearchProfileEditController {
             form.setLocationId(locationId);
             form.setLocationName(locationName);
         }
-        if (activity != null) form.setActivity(activity);
+        if (activity != null) {
+            form.setActivity(activity);
+            form.setActivityName(activityName);
+        }
         if (minDurationMinutes != null) form.setMinDurationMinutes(minDurationMinutes);
         if (temperaturePreference != null) form.setTemperaturePreference(temperaturePreference);
         if (windPreference != null) form.setWindPreference(windPreference);
         if (precipitationPreference != null) form.setPrecipitationPreference(precipitationPreference);
+        if (template != null) {
+            form.setActivity(Activity.CUSTOM);
+            form.setActivityName(template.getActivityName());
+            form.setTemperaturePreference(template.getTemperaturePreference());
+            form.setWindPreference(template.getWindPreference());
+            form.setPrecipitationPreference(template.getPrecipitationPreference());
+        }
 
         if (!form.hasLocationName()) {
             form.setLocationName(lookUpLocationName(form.getLocationId()));
@@ -89,6 +101,9 @@ public class SearchProfileEditController {
             }
             prepareModel(model, profile, form);
             model.addAttribute("formHasErrors", true);
+            if (bindingResult.hasFieldErrors("activityName")) {
+                model.addAttribute("activityNameError", bindingResult.getFieldError("activityName").getDefaultMessage());
+            }
             if (bindingResult.hasFieldErrors("locationId")) {
                 model.addAttribute("locationIdError", "Bitte wähle über die Ortssuche einen Ort aus.");
             }
@@ -107,6 +122,7 @@ public class SearchProfileEditController {
                 form.getLocationId(),
                 locationName,
                 form.getActivity(),
+                form.getActivityName(),
                 form.getMinDurationMinutes(),
                 form.getTemperaturePreference(),
                 form.getWindPreference(),
@@ -134,6 +150,10 @@ public class SearchProfileEditController {
                     "Bitte gib eine Mindestdauer von mindestens 1 Minute ein.");
         }
         rejectIfMissing(bindingResult, "activity", form.getActivity(), "Bitte wähle eine Aktivität.");
+        String activityNameError = Activity.customNameError(form.getActivity(), form.getActivityName());
+        if (activityNameError != null) {
+            bindingResult.rejectValue("activityName", "activityName.invalid", activityNameError);
+        }
         rejectIfMissing(bindingResult, "temperaturePreference", form.getTemperaturePreference(),
                 "Bitte wähle einen Temperaturwunsch.");
         rejectIfMissing(bindingResult, "windPreference", form.getWindPreference(),
@@ -169,6 +189,12 @@ public class SearchProfileEditController {
         model.addAttribute("storedProfileName", profile.getName());
         model.addAttribute("profileForm", form);
         model.addAttribute("activities", Activity.values());
+        model.addAttribute("templateLinks", ActivityTemplate.links(Links.params()
+                .add("profileName", form.getProfileName())
+                .add("locationId", form.getLocationId())
+                .add("locationName", form.getLocationName())
+                .add("minDurationMinutes", form.getMinDurationMinutes()),
+                "/profiles/" + profile.getId() + "/edit"));
         model.addAttribute("temperaturePreferences", TemperaturePreference.values());
         model.addAttribute("windPreferences", WindPreference.values());
         model.addAttribute("precipitationPreferences", PrecipitationPreference.values());

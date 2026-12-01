@@ -15,7 +15,7 @@
             <header class="summary">
                 <div class="summary__text">
                     <h1 id="results-heading" class="summary__title"
-                        th:text="${activity.label + ' in ' + locationName}">Spazieren gehen in Berlin</h1>
+                        th:text="${activityLabel + ' in ' + locationName}">Spazieren gehen in Berlin</h1>
                     <p class="summary__meta">
                         <span th:if="${result != null}" th:text="${result.periodLabel()}">Sa 22.11. – Mo 24.11.</span>
                         <span th:if="${dateError != null}">Zeitraum ungültig</span>
@@ -166,22 +166,13 @@
                 </p>
                 <ul class="empty__ideas">
                     <li th:if="${startDate != minSearchDate or endDate != maxSearchDate}">
-                        <a th:href="@{/(locationId=${locationId}, activity=${activity.name()},
-                                minDurationMinutes=${minDurationMinutes},
-                                temperaturePreference=${temperaturePreference.name()},
-                                windPreference=${windPreference.name()},
-                                precipitationPreference=${precipitationPreference.name()},
-                                startDate=${minSearchDate}, endDate=${maxSearchDate})}">Alle sieben Vorhersagetage durchsuchen</a>
+                        <a th:href="@{${allDaysHref}}">Alle sieben Vorhersagetage durchsuchen</a>
                     </li>
                     <li th:if="${minDurationMinutes > 30}">
-                        <a th:href="@{/(locationId=${locationId}, activity=${activity.name()},
-                                minDurationMinutes=${minDurationMinutes / 2},
-                                temperaturePreference=${temperaturePreference.name()},
-                                windPreference=${windPreference.name()},
-                                precipitationPreference=${precipitationPreference.name()},
-                                startDate=${startDate}, endDate=${endDate})}"
+                        <a th:href="@{${halfDurationHref}}"
                            th:text="${'Mindestdauer auf ' + (minDurationMinutes / 2) + ' Minuten halbieren'}">Mindestdauer auf 30 Minuten halbieren</a>
                     </li>
+                    <li><a th:href="@{${compareHref}}">Mit anderen Orten vergleichen</a></li>
                     <li><a href="#wetterwuensche">Bei Temperatur, Wind oder Niederschlag großzügigere Wünsche wählen</a></li>
                 </ul>
             </div>
@@ -216,8 +207,10 @@
                         </div>
                         <p id="location-query-hint" class="hint">Deine übrigen Angaben bleiben beim Ortswechsel erhalten.</p>
                     </div>
+                    <p class="hint"><a th:href="@{${compareHref}}">Mehrere Orte vergleichen</a></p>
                     <input type="hidden" name="locationId" th:value="${locationId}">
                     <input type="hidden" name="activity" th:value="${activity.name()}">
+                    <input type="hidden" name="activityName" th:value="${activityName}">
                     <input type="hidden" name="minDurationMinutes" th:value="${minDurationMinutes}">
                     <input type="hidden" name="temperaturePreference" th:value="${temperaturePreference.name()}">
                     <input type="hidden" name="windPreference" th:value="${windPreference.name()}">
@@ -256,15 +249,8 @@
                 </fieldset>
 
                 <div class="group">
-                    <div class="field">
-                        <label class="label" for="activity">Aktivität</label>
-                        <select id="activity" name="activity">
-                            <option th:each="option : ${activities}"
-                                    th:value="${option.name()}"
-                                    th:text="${option.label}"
-                                    th:selected="${option == activity}">Spazieren gehen</option>
-                        </select>
-                    </div>
+                    <div th:replace="~{fragments/layout :: activityFields(${activities}, ${activity},
+                              ${activityName}, ${activityNameError}, ${templateLinks})}"></div>
                     <div class="field">
                         <label class="label" for="minDurationMinutes">Mindestdauer (Minuten)</label>
                         <input type="number" id="minDurationMinutes" name="minDurationMinutes"
@@ -298,7 +284,7 @@
                                th:attr="aria-invalid=${profileError != null} ? 'true' : null,
                                         aria-describedby=${profileError != null} ? 'profile-hint profile-error' : 'profile-hint'"
                                placeholder="z. B. Meine Fahrradrunde">
-                        <p id="profile-hint" class="hint">Speichert Ort, Aktivität, Mindestdauer und Wetterwünsche.</p>
+                        <p id="profile-hint" class="hint">Speichert Ort, Aktivität (auch eigene), Mindestdauer und Wetterwünsche.</p>
                         <p id="profile-error" class="field-error" th:if="${profileError != null}"
                            th:text="${profileError}" role="alert"></p>
                     </div>

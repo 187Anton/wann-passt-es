@@ -28,11 +28,16 @@ public class GeocodingClient {
     }
 
     public List<GeocodingResponse.Location> search(String name) {
+        return search(name, 5);
+    }
+
+    /** Searches up to {@code count} locations (German names) by name. */
+    public List<GeocodingResponse.Location> search(String name, int count) {
         if (name == null || name.strip().length() < 2) {
             return List.of();
     }
 
-    GeocodingResponse response =restClient.get().uri(uriBuilder -> uriBuilder.path("/v1/search").queryParam("name", name.strip()).queryParam("count", 5).queryParam("language", "de").queryParam("format", "json").build()).retrieve().body(GeocodingResponse.class);
+    GeocodingResponse response =restClient.get().uri(uriBuilder -> uriBuilder.path("/v1/search").queryParam("name", name.strip()).queryParam("count", count).queryParam("language", "de").queryParam("format", "json").build()).retrieve().body(GeocodingResponse.class);
 
     if (response == null) {
         throw new RestClientException("Geocoding API returned an empty response");

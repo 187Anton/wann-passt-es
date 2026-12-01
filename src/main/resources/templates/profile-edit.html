@@ -44,6 +44,7 @@
                 <input type="hidden" name="locationId" th:value="${profileForm.locationId}">
                 <input type="hidden" name="locationName" th:value="${profileForm.locationName}">
                 <input type="hidden" name="activity" th:value="${profileForm.activity}">
+                <input type="hidden" name="activityName" th:value="${profileForm.activityName}">
                 <input type="hidden" name="minDurationMinutes" th:value="${profileForm.minDurationMinutes}">
                 <input type="hidden" name="temperaturePreference" th:value="${profileForm.temperaturePreference}">
                 <input type="hidden" name="windPreference" th:value="${profileForm.windPreference}">
@@ -68,15 +69,9 @@
             </div>
 
             <div class="group">
-                <div class="field">
-                    <label class="label" for="activity">Aktivität</label>
-                    <select th:field="*{activity}"
-                            th:attr="aria-invalid=${#fields.hasErrors('activity')} ? 'true' : null">
-                        <option th:each="option : ${activities}" th:value="${option.name()}"
-                                th:text="${option.label}">Spazieren gehen</option>
-                    </select>
-                    <p class="field-error" th:if="${#fields.hasErrors('activity')}" th:errors="*{activity}"></p>
-                </div>
+                <div th:replace="~{fragments/layout :: activityFields(${activities}, ${profileForm.activity},
+                          ${profileForm.activityName}, ${activityNameError}, ${templateLinks})}"></div>
+                <p class="field-error" th:if="${#fields.hasErrors('activity')}" th:errors="*{activity}"></p>
                 <div class="field">
                     <label class="label" for="minDurationMinutes">Mindestdauer (Minuten)</label>
                     <input type="number" th:field="*{minDurationMinutes}" min="1" step="1" inputmode="numeric" required

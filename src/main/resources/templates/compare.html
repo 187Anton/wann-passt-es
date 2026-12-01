@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Orte vergleichen – Wann passt es?')}">
+    <title>Orte vergleichen – Wann passt es?</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('compare')}"></th:block>
+
+<main id="inhalt" class="container page" tabindex="-1">
+    <!-- Same structure as the planning page: results first in the DOM, the form in the left column from 960 px. -->
+    <div class="planner">
+
+        <section id="ergebnisse" class="planner__results surface" aria-labelledby="results-heading">
+            <header class="summary">
+                <div class="summary__text">
+                    <h1 id="results-heading" class="summary__title">Wo passt es?</h1>
+                    <p class="summary__meta">
+                        <span th:text="${activityLabel}">Spazieren gehen</span>
+                        <span th:if="${comparison != null}" th:text="${comparison.periodLabel()}">Sa 06.12. – Mo 08.12.</span>
+                        <span th:text="${'mind. ' + minDurationMinutes + ' Min.'}">mind. 60 Min.</span>
+                        <span>Ortszeit</span>
+                    </p>
+                </div>
+                <a class="summary__adjust" href="#suche">Suche anpassen</a>
+            </header>
+
+            <div class="notice notice--error" th:if="${formError != null}" role="alert">
+                <p class="notice__title">Orte prüfen</p>
+                <p><span th:text="${formError}">Bitte gib mindestens 2 Orte an.</span> <a href="#orte">Zu den Orten</a></p>
+            </div>
+
+            <div class="notice notice--error" th:if="${geocodingError != null}" role="alert">
+                <p class="notice__title">Ortssuche nicht verfügbar</p>
+                <p th:text="${geocodingError}">Die Ortssuche ist gerade nicht verfügbar.</p>
+            </div>
+
+            <div class="notice notice--warning" th:if="${hasSlotProblems}" role="alert">
+                <p class="notice__title">Noch nicht alle Orte eindeutig</p>
+                <p>Bitte prüfe die markierten Orte im Suchformular. Es wurde noch kein Wetter abgefragt.
+                    <a href="#orte">Zu den Orten</a></p>
+            </div>
+
+            <div class="notice notice--error" th:if="${dateError != null}" role="alert">
+                <p class="notice__title">Zeitraum prüfen</p>
+                <p th:text="${dateError}">Fehler</p>
+                <p>Es wurde keine Wetterabfrage ausgeführt. <a href="#startDate">Zeitraum ändern</a></p>
+            </div>
+
+            <div class="notice notice--error" th:if="${weatherError != null}" role="alert">
+                <p class="notice__title">Wetterdaten nicht verfügbar</p>
+                <p th:text="${weatherError}">Fehler</p>
+            </div>
+
+            <div class="intro" th:if="${!submitted}">
+                <h2 class="section-title">Mehrere Orte auf einen Blick</h2>
+                <p>
+                    Gib 2 bis 5 Orte ein – als Ortsname oder Postleitzahl. Die App ruft das Wetter für alle Orte
+                    gemeinsam ab und sortiert alle passenden Zeitfenster in einer Rangliste.
+                    So siehst du, wo und wann es am besten passt.
+                </p>
+            </div>
+
+            <th:block th:if="${comparison != null}">
+                <th:block th:replace="~{fragments/ranking :: ranking(${comparison}, ${selectHrefs}, 'ranking')}"></th:block>
+            </th:block>
+
+            <p class="results-note">
+                Bewertet werden stündliche Vorhersagewerte mit vorläufigen Beispielgrenzen.
+                Bereits vergangene Stunden werden nicht berücksichtigt.
+            </p>
+        </section>
+
+        <aside id="suche" class="planner__search surface" aria-labelledby="search-heading" tabindex="-1">
+            <h2 id="search-heading" class="panel-title">Suche</h2>
+
+            <form class="plan-form" th:action="@{/compare}" method="get" data-loading-form>
+                <fieldset id="orte" class="group" tabindex="-1">
+                    <legend class="group__title">Orte</legend>
+                    <p id="places-hint" class="hint">
+                        2 bis 5 Orte, als Name oder Postleitzahl. Bei mehrdeutigen Namen hilft das Bundesland,
+                        z. B. „Neustadt, Sachsen“.
+                    </p>
+                    <div class="slot" th:each="slot : ${slots}">
+                        <div class="field">
+                            <label class="label" th:for="${'place' + slot.index()}" th:text="${'Ort ' + slot.number()}">Ort 1</label>
+                            <input type="text" th:id="${'place' + slot.index()}" name="place" maxlength="100"
+                                   autocomplete="off" th:value="${slot.text()}"
+                                   th:placeholder="${slot.index() == 0 ? 'z. B. Potsdam' : (slot.index() == 1 ? 'z. B. 14770' : null)}"
+                                   th:attr="aria-invalid=${slot.hasError()} ? 'true' : null,
+                                            aria-describedby=${slot.hasError()} ? ${'place' + slot.index() + '-error'} : 'places-hint'">
+                            <p class="slot__resolved" th:if="${slot.place() != null}">
+                                <span class="visually-hidden">Erkannt: </span>
+                                <span th:text="${slot.place().name()}">Potsdam</span>
+                                <span class="slot__details" th:text="${slot.place().details()}">Brandenburg, Deutschland</span>
+                            </p>
+                            <p class="field-error" th:if="${slot.hasError()}" th:id="${'place' + slot.index() + '-error'}"
+                               th:text="${slot.error()}">Zu „Xyz“ wurde kein Ort gefunden.</p>
+                        </div>
+                        <fieldset class="choices choices--compact" th:if="${slot.isAmbiguous()}">
+                            <legend class="label" th:text="${'Welcher Ort ist für Feld ' + slot.number() + ' gemeint?'}">Welcher Ort?</legend>
+                            <label class="choice" th:each="choice, iteration : ${slot.choices()}">
+                                <input type="radio" th:name="${'choice' + slot.index()}" th:value="${choice.value()}"
+                                       th:checked="${iteration.first}">
+                                <span class="choice__text">
+                                    <span class="choice__name" th:text="${choice.place().name()}">Neustadt</span>
+                                    <span class="choice__limit" th:text="${choice.place().details()}">Sachsen, Deutschland</span>
+                                </span>
+                            </label>
+                        </fieldset>
+                    </div>
+                </fieldset>
+
+                <fieldset class="group">
+                    <legend class="group__title">Zeitraum</legend>
+                    <div class="date-row">
+                        <div class="field">
+                            <label class="label" for="startDate">Von</label>
+                            <input type="date" id="startDate" name="startDate" th:value="${startDate}"
+                                   th:min="${minSearchDate}" th:max="${maxSearchDate}"
+                                   th:attr="aria-invalid=${dateError != null} ? 'true' : null"
+                                   aria-describedby="date-hint">
+                        </div>
+                        <div class="field">
+                            <label class="label" for="endDate">Bis</label>
+                            <input type="date" id="endDate" name="endDate" th:value="${endDate}"
+                                   th:min="${minSearchDate}" th:max="${maxSearchDate}"
+                                   th:attr="aria-invalid=${dateError != null} ? 'true' : null"
+                                   aria-describedby="date-hint">
+                        </div>
+                    </div>
+                    <p id="date-hint" class="hint">Heute und die folgenden sechs Tage. Ohne Angabe nur heute.</p>
+                    <p class="field-error" th:if="${dateError != null}" th:text="${dateError}"></p>
+                </fieldset>
+
+                <div class="group">
+                    <div th:replace="~{fragments/layout :: activityFields(${activities}, ${activity},
+                              ${activityName}, ${activityNameError}, ${templateLinks})}"></div>
+                    <div class="field">
+                        <label class="label" for="minDurationMinutes">Mindestdauer (Minuten)</label>
+                        <input type="number" id="minDurationMinutes" name="minDurationMinutes"
+                               min="1" step="1" inputmode="numeric" required
+                               th:value="${minDurationMinutes}">
+                    </div>
+                </div>
+
+                <fieldset id="wetterwuensche" class="group" tabindex="-1">
+                    <legend class="group__title">Wetterwünsche</legend>
+                    <fieldset th:replace="~{fragments/layout :: choices('Temperatur', 'temperaturePreference',
+                              ${temperaturePreferences}, ${temperaturePreference})}"></fieldset>
+                    <fieldset th:replace="~{fragments/layout :: choices('Wind', 'windPreference',
+                              ${windPreferences}, ${windPreference})}"></fieldset>
+                    <fieldset th:replace="~{fragments/layout :: choices('Niederschlag', 'precipitationPreference',
+                              ${precipitationPreferences}, ${precipitationPreference})}"></fieldset>
+                </fieldset>
+
+                <div class="submit-bar">
+                    <button type="submit" class="button button--primary button--block" data-loading-text="Vergleich läuft …">
+                        Orte vergleichen
+                    </button>
+                </div>
+            </form>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -14,6 +14,20 @@ public record GeocodingResponse(List<Location> results) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Location(int id, String name, double latitude, double longitude, String timezone, String country, @JsonProperty("admin1") String region) {
+    public record Location(
+            int id,
+            String name,
+            double latitude,
+            double longitude,
+            String timezone,
+            String country,
+            @JsonProperty("admin1") String region,
+            @JsonProperty("country_code") String countryCode,
+            Long population) {
+
+        public Location(int id, String name, double latitude, double longitude, String timezone,
+                        String country, String region) {
+            this(id, name, latitude, longitude, timezone, country, region, null, null);
+        }
     }
 }

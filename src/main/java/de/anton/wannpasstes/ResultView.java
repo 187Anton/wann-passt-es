@@ -193,6 +193,16 @@ public record ResultView(
                 continuing);
     }
 
+    /** View of a single window in the given zone, including the weather range within it. */
+    public static WindowView windowView(TimeWindow window, ZoneId zone, List<WeatherHour> hours) {
+        return toView(window, zone, hours);
+    }
+
+    /** Short day label, e.g. "Sa 06.12.". */
+    public static String dayLabel(LocalDate day) {
+        return weekday(day) + " " + DATE_SHORT.format(day);
+    }
+
     private static WindowView toView(TimeWindow window, ZoneId zone, List<WeatherHour> hours) {
         OffsetDateTime start = window.start().atZoneSameInstant(zone).toOffsetDateTime();
         OffsetDateTime end = window.end().atZoneSameInstant(zone).toOffsetDateTime();

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${'Planung ' + planning.activityLabel + ' – Wann passt es?'})}">
+    <title>Planung – Wann passt es?</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('plans')}"></th:block>
+
+<main id="inhalt" class="container container--narrow page" tabindex="-1">
+    <header class="page-head">
+        <p class="eyebrow">Gemeinsame Planung von <span th:text="${planning.hostName}">Anna</span></p>
+        <h1 class="page-title" th:text="${planning.activityLabel}">Grillen</h1>
+        <p th:replace="~{fragments/plan :: facts}"></p>
+    </header>
+
+    <div class="stack stack--wide">
+        <div class="notice notice--success" th:if="${hostNotice != null}" role="status">
+            <p th:text="${hostNotice}">Die Person wurde entfernt.</p>
+        </div>
+
+        <p class="host-note">
+            Das ist deine Verwaltungsseite. Setze ein Lesezeichen: Nur über diese Adresse kannst du die Planung
+            auswerten. Gültig bis <span th:text="${expiresLabel}">Montag, 8. Dezember, 14:30 Uhr</span>.
+        </p>
+
+        <section class="surface invite" aria-labelledby="invite-heading">
+            <div class="invite__text">
+                <h2 id="invite-heading" class="panel-title">Einladen</h2>
+                <p>Teile diesen Link oder lass den QR-Code scannen. Beitreten geht ohne Konto, nur mit Name und Startort.</p>
+                <div class="field">
+                    <label class="label" for="join-link">Beitrittslink</label>
+                    <div class="input-row">
+                        <input type="text" id="join-link" readonly th:value="${joinUrl}" data-copy-source
+                               value="https://beispiel.trycloudflare.com/plans/abc">
+                        <button type="button" class="button button--secondary" data-copy-button hidden>Kopieren</button>
+                    </div>
+                    <p class="hint" data-copy-status role="status"></p>
+                </div>
+                <div class="notice notice--warning" th:if="${joinUrlIsLocal}" role="status">
+                    <p class="notice__title">Dieser Link funktioniert nur auf diesem Rechner</p>
+                    <p>
+                        Du hast die App über <span th:text="${joinUrl.substring(0, joinUrl.indexOf('/plans/'))}">http://localhost:8080</span>
+                        geöffnet. Damit andere Geräte beitreten können, starte einen Tunnel
+                        (z. B. <code>cloudflared tunnel --url http://localhost:8080</code>) und öffne diese Seite
+                        über die Tunnel-Adresse. Link und QR-Code passen sich dann an.
+                    </p>
+                </div>
+            </div>
+            <figure class="qr">
+                <div class="qr__frame" role="img" th:attr="aria-label=${'QR-Code mit dem Beitrittslink ' + joinUrl}"
+                     th:utext="${qrSvg}"></div>
+                <figcaption class="hint">QR-Code mit dem Beitrittslink</figcaption>
+            </figure>
+        </section>
+
+        <section id="teilnehmende" class="surface stack" aria-labelledby="participants-heading" tabindex="-1"
+                 data-live-region data-refresh-seconds="15">
+            <h2 id="participants-heading" class="panel-title">
+                Teilnehmende <span class="count" th:text="${participants.size() + ' von höchstens ' + maxParticipants}">2 von höchstens 20</span>
+            </h2>
+
+            <p class="quiet" th:if="${participants.isEmpty()}">
+                Noch niemand ist beigetreten. Du kannst auch selbst über den Link teilnehmen, um deinen Startort einzutragen.
+            </p>
+            <ul class="people" th:unless="${participants.isEmpty()}">
+                <li class="person" th:each="participant : ${participants}">
+                    <span class="person__name" th:text="${participant.name}">Anna</span>
+                    <span class="person__place" th:text="${participant.placeLabel}">Potsdam, Brandenburg</span>
+                    <form class="person__remove" method="post"
+                          th:action="@{/plans/{id}/host/{key}/participants/{pid}/delete(id=${planning.id}, key=${planning.hostKey}, pid=${participant.id})}"
+                          th:attr="data-confirm=${participant.name + ' aus der Planung entfernen?'}">
+                        <button type="submit" class="button button--quiet">Entfernen<span class="visually-hidden"
+                                th:text="${': ' + participant.name}"></span></button>
+                    </form>
+                </li>
+            </ul>
+            <p class="hint">
+                <a th:href="@{/plans/{id}(id=${planning.id})}">Selbst teilnehmen</a> ·
+                Die Liste aktualisiert sich automatisch, sonst Seite neu laden.
+            </p>
+
+            <div class="notice notice--error" th:if="${evaluationError != null}" role="alert">
+                <p class="notice__title">Auswertung nicht möglich</p>
+                <p th:text="${evaluationError}">Für die Auswertung braucht es mindestens 2 Startorte.</p>
+            </div>
+
+            <form method="post" th:action="@{/plans/{id}/host/{key}/evaluate(id=${planning.id}, key=${planning.hostKey})}"
+                  data-loading-form>
+                <button type="submit" class="button button--primary" th:disabled="${!canEvaluate}"
+                        th:text="${evaluated ? 'Neu auswerten' : 'Auswertung starten'}"
+                        data-loading-text="Auswertung läuft …">Auswertung starten</button>
+                <p class="hint" th:unless="${canEvaluate}">Die Auswertung ist ab zwei Startorten möglich.</p>
+            </form>
+        </section>
+
+        <th:block th:if="${evaluated}"><section th:replace="~{fragments/plan :: evaluation}"></section></th:block>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

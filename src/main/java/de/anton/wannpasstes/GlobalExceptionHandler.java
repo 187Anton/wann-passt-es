@@ -37,7 +37,10 @@ public class GlobalExceptionHandler {
             Map.entry("startDate", "Startdatum"),
             Map.entry("endDate", "Enddatum"),
             Map.entry("id", "Suchprofil"),
-            Map.entry("profileId", "Suchprofil"));
+            Map.entry("profileId", "Suchprofil"),
+            Map.entry("activityName", "Name der Aktivität"),
+            Map.entry("template", "Vorlage"),
+            Map.entry("participantId", "Teilnehmer"));
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ModelAndView handleTypeMismatch(MethodArgumentTypeMismatchException exception) {
@@ -73,6 +76,25 @@ public class GlobalExceptionHandler {
                 "Dieses Suchprofil gibt es nicht (mehr). Vielleicht wurde es bereits gelöscht.");
         view.addObject("backHref", "/profiles");
         view.addObject("backLabel", "Zu den Suchprofilen");
+        return view;
+    }
+
+    @ExceptionHandler(PlanningNotFoundException.class)
+    public ModelAndView handlePlanningNotFound() {
+        ModelAndView view = page(HttpStatus.NOT_FOUND,
+                "Planung nicht gefunden",
+                "Diese gemeinsame Planung gibt es nicht. Prüfe, ob der Link vollständig übernommen wurde.");
+        view.addObject("guest", true);
+        return view;
+    }
+
+    @ExceptionHandler(PlanningExpiredException.class)
+    public ModelAndView handlePlanningExpired() {
+        ModelAndView view = page(HttpStatus.GONE,
+                "Planung abgelaufen",
+                "Diese gemeinsame Planung ist abgelaufen und wurde gelöscht oder wird bald gelöscht. "
+                        + "Planungen gelten sieben Tage. Bitte frag nach einem neuen Link.");
+        view.addObject("guest", true);
         return view;
     }
 

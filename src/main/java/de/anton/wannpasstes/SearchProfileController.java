@@ -24,13 +24,26 @@ public class SearchProfileController {
 
     @GetMapping("/profiles")
     public String listProfiles(Model model) {
-        model.addAttribute(
-                "profiles",
-                repository.findAll(Sort.by(
-                        Sort.Order.asc("name").ignoreCase(),
-                        Sort.Order.asc("id"))));
+        java.util.List<SearchProfile> profiles = repository.findAll(Sort.by(
+                Sort.Order.asc("name").ignoreCase(),
+                Sort.Order.asc("id")));
+        model.addAttribute("profiles", profiles);
+        model.addAttribute("useHrefs", profiles.stream().map(SearchProfileController::useHref).toList());
 
         return "profiles";
+    }
+
+    /** Link that runs the search of a profile on the planning page. */
+    static String useHref(SearchProfile profile) {
+        return Links.params()
+                .add("locationId", profile.getLocationId())
+                .add("activity", profile.getActivity())
+                .add("activityName", profile.getCustomActivityName())
+                .add("minDurationMinutes", profile.getMinDurationMinutes())
+                .add("temperaturePreference", profile.getTemperaturePreference())
+                .add("windPreference", profile.getWindPreference())
+                .add("precipitationPreference", profile.getPrecipitationPreference())
+                .toLink("/");
     }
 
     /**
@@ -47,7 +60,7 @@ public class SearchProfileController {
             String searchDate,
             RedirectAttributes redirectAttributes) {
 
-        return saveProfile(profileName, locationId, null, activity, minDurationMinutes,
+        return saveProfile(profileName, locationId, null, activity, null, minDurationMinutes,
                 temperaturePreference, windPreference, precipitationPreference,
                 searchDate, null, null, redirectAttributes);
     }
@@ -62,6 +75,8 @@ public class SearchProfileController {
             String locationName,
             @RequestParam(name = "activity")
             Activity activity,
+            @RequestParam(name = "activityName", required = false)
+            String activityName,
             @RequestParam(name = "minDurationMinutes")
             @Min(1) int minDurationMinutes,
             @RequestParam(name = "temperaturePreference")
@@ -78,7 +93,8 @@ public class SearchProfileController {
             String endDate,
             RedirectAttributes redirectAttributes) {
 
-        Optional<String> nameError = ProfileNames.validate(profileName, repository, null);
+        Optional<String> nameError = ProfileNames.validate(profileName, repository, null)
+                .or(() -> Optional.ofNullable(Activity.customNameError(activity, activityName)));
 
         if (nameError.isPresent()) {
             redirectAttributes.addFlashAttribute("profileError", nameError.get());
@@ -87,6 +103,7 @@ public class SearchProfileController {
             // Keep the current selection so nothing has to be entered again.
             redirectAttributes.addAttribute("locationId", locationId);
             redirectAttributes.addAttribute("activity", activity);
+            addIfPresent(redirectAttributes, "activityName", activity.customNameOrNull(activityName));
             redirectAttributes.addAttribute(
                     "minDurationMinutes", minDurationMinutes);
             redirectAttributes.addAttribute(
@@ -109,6 +126,7 @@ public class SearchProfileController {
                 locationId,
                 locationName,
                 activity,
+                activityName,
                 minDurationMinutes,
                 temperaturePreference,
                 windPreference,

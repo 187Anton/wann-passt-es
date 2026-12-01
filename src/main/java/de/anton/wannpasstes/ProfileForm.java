@@ -10,6 +10,7 @@ public class ProfileForm {
     private Integer locationId;
     private String locationName;
     private Activity activity;
+    private String activityName;
     private Integer minDurationMinutes;
     private TemperaturePreference temperaturePreference;
     private WindPreference windPreference;
@@ -21,6 +22,7 @@ public class ProfileForm {
         form.setLocationId(profile.getLocationId());
         form.setLocationName(profile.getLocationName());
         form.setActivity(profile.getActivity());
+        form.setActivityName(profile.getCustomActivityName());
         form.setMinDurationMinutes(profile.getMinDurationMinutes());
         form.setTemperaturePreference(profile.getTemperaturePreference());
         form.setWindPreference(profile.getWindPreference());
@@ -70,6 +72,14 @@ public class ProfileForm {
 
     public void setActivity(Activity activity) {
         this.activity = activity;
+    }
+
+    public String getActivityName() {
+        return activityName;
+    }
+
+    public void setActivityName(String activityName) {
+        this.activityName = activityName;
     }
 
     public Integer getMinDurationMinutes() {

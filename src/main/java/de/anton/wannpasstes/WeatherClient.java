@@ -64,6 +64,55 @@ public class WeatherClient {
     }
 
     /**
+     * Loads the seven-day forecast of several places with a single request
+     * (Open-Meteo accepts comma-separated coordinates and time zones and then
+     * answers with a list). The result has one list of hours per place, in the
+     * order of {@code places}; a place without hourly data gets an empty list.
+     */
+    public List<List<WeatherHour>> fetchForecasts(List<Place> places) {
+        if (places.isEmpty()) {
+            return List.of();
+        }
+        if (places.size() == 1) {
+            Place place = places.getFirst();
+            return List.of(fetchForecast(place.latitude(), place.longitude(), place.zone()));
+        }
+
+        OpenMeteoResponse[] responses = restClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/v1/forecast")
+                        .queryParam("latitude", join(places, place -> String.valueOf(place.latitude())))
+                        .queryParam("longitude", join(places, place -> String.valueOf(place.longitude())))
+                        .queryParam("hourly", "temperature_2m,wind_speed_10m,precipitation,weather_code")
+                        .queryParam("temperature_unit", "celsius")
+                        .queryParam("wind_speed_unit", "kmh")
+                        .queryParam("precipitation_unit", "mm")
+                        .queryParam("timeformat", "unixtime")
+                        .queryParam("timezone", join(places, place -> place.zone().getId()))
+                        .queryParam("forecast_days", 7)
+                        .build())
+                .retrieve()
+                .body(OpenMeteoResponse[].class);
+
+        if (responses == null || responses.length != places.size()) {
+            throw new RestClientException("Weather API returned no forecast for every place");
+        }
+
+        List<List<WeatherHour>> forecasts = new ArrayList<>();
+        for (int i = 0; i < responses.length; i++) {
+            OpenMeteoResponse response = responses[i];
+            forecasts.add(response == null || response.hourly() == null
+                    ? List.of()
+                    : toWeatherHours(response.hourly(), places.get(i).zone()));
+        }
+        return forecasts;
+    }
+
+    private static String join(List<Place> places, java.util.function.Function<Place, String> value) {
+        return String.join(",", places.stream().map(value).toList());
+    }
+
+    /**
      * Converts the column-oriented hourly data into weather hours.
      * Hours with a missing time, temperature, wind or precipitation value are
      * skipped instead of failing the whole request. Lists of different length

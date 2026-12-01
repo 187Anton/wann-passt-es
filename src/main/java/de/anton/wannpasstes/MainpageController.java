@@ -52,7 +52,7 @@ public class MainpageController {
             Model model) {
 
         return mainpage(locationId, minDurationMinutes, precipitationPreference, temperaturePreference,
-                windPreference, activity, searchDate, null, null, model, null);
+                windPreference, activity, null, null, searchDate, null, null, model, null);
     }
 
     @GetMapping("/")
@@ -72,6 +72,10 @@ public class MainpageController {
             WindPreference windPreference,
             @RequestParam(name = "activity", defaultValue = "WALKING")
             Activity activity,
+            @RequestParam(name = "activityName", required = false)
+            String activityName,
+            @RequestParam(name = "template", required = false)
+            ActivityTemplate template,
             @RequestParam(name = "searchDate", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate searchDate,
@@ -84,9 +88,20 @@ public class MainpageController {
             Model model,
             HttpServletResponse response) {
 
+        // A template selects a custom activity with preset weather wishes.
+        if (template != null) {
+            activity = Activity.CUSTOM;
+            activityName = template.getActivityName();
+            temperaturePreference = template.getTemperaturePreference();
+            windPreference = template.getWindPreference();
+            precipitationPreference = template.getPrecipitationPreference();
+        }
+        String customName = activity.customNameOrNull(activityName);
+
         List<TimeWindow> suitableWindows = List.of();
         String locationName = "den ausgewählten Ort";
         String locationDetails = "";
+        String placeText = null;
         boolean searchPerformed = false;
         String selectedStart = startDate != null ? startDate.toString()
                 : searchDate != null && endDate == null ? searchDate.toString() : "";
@@ -99,6 +114,7 @@ public class MainpageController {
 
             locationName = location.name() == null ? "Ort " + locationId : location.name();
             locationDetails = joinNonBlank(location.region(), location.country());
+            placeText = PlaceResolver.canonicalText(location);
             ZoneId zone = zoneOf(location);
 
             OffsetDateTime now = OffsetDateTime.now(zone);
@@ -167,8 +183,40 @@ public class MainpageController {
         model.addAttribute("windPreferences", WindPreference.values());
         model.addAttribute("activity", activity);
         model.addAttribute("activities", Activity.values());
+        model.addAttribute("activityName", customName);
+        model.addAttribute("activityLabel", activity.displayName(customName));
+        model.addAttribute("activityNameError", activity.isCustom() && customName == null
+                ? Activity.customNameError(activity, customName) : null);
+        model.addAttribute("activityTemplates", ActivityTemplate.values());
         model.addAttribute("startDate", selectedStart);
         model.addAttribute("endDate", selectedEnd);
+
+        // Links of the "no windows" suggestions and to the comparison of several places.
+        Links.Params selection = Links.params()
+                .add("locationId", locationId)
+                .add("activity", activity)
+                .add("activityName", customName)
+                .add("minDurationMinutes", minDurationMinutes)
+                .add("temperaturePreference", temperaturePreference)
+                .add("windPreference", windPreference)
+                .add("precipitationPreference", precipitationPreference);
+        model.addAttribute("allDaysHref", selection.copy()
+                .add("startDate", model.getAttribute("minSearchDate"))
+                .add("endDate", model.getAttribute("maxSearchDate"))
+                .toLink("/"));
+        model.addAttribute("halfDurationHref", selection.copy()
+                .replace("minDurationMinutes", Math.max(1, minDurationMinutes / 2))
+                .add("startDate", selectedStart)
+                .add("endDate", selectedEnd)
+                .toLink("/"));
+        model.addAttribute("templateLinks", ActivityTemplate.links(
+                selection.copy().add("startDate", selectedStart).add("endDate", selectedEnd), "/"));
+        model.addAttribute("compareHref", selection.copy()
+                .replace("locationId", null)
+                .add("place", placeText)
+                .add("startDate", selectedStart)
+                .add("endDate", selectedEnd)
+                .toLink("/compare"));
 
         return "mainpage";
     }

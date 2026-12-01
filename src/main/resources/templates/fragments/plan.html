@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Short description of the planning: activity, period, wishes. -->
+<p th:fragment="facts" class="plan-facts">
+    <span th:text="${periodLabel}">Sa 06.12. – Mo 08.12.</span>
+    <span th:text="${'mind. ' + planning.minDurationMinutes + ' Min.'}">mind. 60 Min.</span>
+    <span th:text="${wishesLabel}">Mild · Höchstens schwacher Wind · Trocken</span>
+</p>
+
+<!--
+  Result of the evaluation: the suggested towns with every participant's
+  distance, then the weather ranking across the suggestions.
+-->
+<section th:fragment="evaluation" id="auswertung" class="surface stack" aria-labelledby="evaluation-heading"
+         tabindex="-1">
+    <h2 id="evaluation-heading" class="panel-title">Vorschläge zwischen euren Startorten</h2>
+    <p class="hint">
+        Gesucht wurde im Umkreis von <span th:text="${areaRadiusLabel}">35 km</span> um den Punkt, von dem aus die
+        weiteste Anreise am kürzesten ist. Vorgeschlagen werden nur echte Orte ab 15.000 Einwohnern;
+        die fairsten stehen oben. Entfernungen sind Luftlinie.
+    </p>
+
+    <div class="notice notice--warning" th:if="${evaluationOutdated}" role="status">
+        <p class="notice__title">Teilnehmerliste geändert</p>
+        <p>Seit der Auswertung sind Personen dazugekommen oder weggefallen. Die Entfernungen zeigen den aktuellen
+            Stand, die Vorschläge den Stand der Auswertung.</p>
+    </div>
+
+    <ol class="suggestions">
+        <li class="suggestion" th:each="suggestion : ${suggestions}">
+            <div class="suggestion__head">
+                <span class="rank__number" aria-hidden="true" th:text="${suggestion.number()}">1</span>
+                <div>
+                    <h3 class="suggestion__name">
+                        <span class="visually-hidden" th:text="${'Vorschlag ' + suggestion.number() + ': '}">Vorschlag 1: </span>
+                        <span th:text="${suggestion.place().name()}">Brandenburg an der Havel</span>
+                    </h3>
+                    <p class="rank__details">
+                        <span th:text="${suggestion.place().details()}">Brandenburg, Deutschland</span><th:block
+                            th:if="${!#strings.isEmpty(suggestion.populationLabel())}"> · <span
+                            th:text="${suggestion.populationLabel()}">rund 73.000 Einwohner</span></th:block>
+                    </p>
+                </div>
+            </div>
+            <p class="suggestion__summary">
+                Weiteste Anreise <strong th:text="${suggestion.longestLabel()}">42 km</strong>
+                · zusammen <span th:text="${suggestion.totalLabel()}">80 km</span>
+            </p>
+            <ul class="distances" aria-label="Entfernung je Person">
+                <li th:each="distance : ${suggestion.distances()}" th:classappend="${distance.longest()} ? 'is-longest'">
+                    <span class="distances__name" th:text="${distance.participantName()}">Anna</span>
+                    <span class="distances__value" th:text="${distance.distanceLabel()}">38 km</span>
+                </li>
+            </ul>
+        </li>
+    </ol>
+
+    <div class="notice notice--warning" th:if="${periodOver}" role="status">
+        <p class="notice__title">Zeitraum vorbei</p>
+        <p>Der Zeitraum dieser Planung liegt in der Vergangenheit. Für das Wetter gibt es keine Vorhersage mehr.</p>
+    </div>
+    <div class="notice notice--error" th:if="${weatherError != null}" role="alert">
+        <p class="notice__title">Wetterdaten nicht verfügbar</p>
+        <p th:text="${weatherError}">Fehler</p>
+    </div>
+    <th:block th:if="${comparison != null}">
+        <th:block th:replace="~{fragments/ranking :: ranking(${comparison}, ${selectHrefs}, 'plan-ranking')}"></th:block>
+    </th:block>
+</section>
+
+</body>
+</html>

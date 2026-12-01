@@ -47,6 +47,14 @@ public class SearchProfile {
     @Column(nullable = false)
     private Activity activity;
 
+    /**
+     * Name of a custom activity, only set for {@link Activity#CUSTOM}. Nullable
+     * because profiles with predefined activities have no custom name.
+     */
+    @Size(max = Activity.CUSTOM_NAME_MAX_LENGTH)
+    @Column(length = Activity.CUSTOM_NAME_MAX_LENGTH)
+    private String customActivityName;
+
     @Min(1)
     @Column(nullable = false)
     private int minDurationMinutes;
@@ -90,10 +98,25 @@ public class SearchProfile {
             TemperaturePreference temperaturePreference,
             WindPreference windPreference,
             PrecipitationPreference precipitationPreference) {
-        update(name, locationId, locationName, activity, minDurationMinutes,
+        update(name, locationId, locationName, activity, null, minDurationMinutes,
                 temperaturePreference, windPreference, precipitationPreference);
     }
 
+    public SearchProfile(
+            String name,
+            int locationId,
+            String locationName,
+            Activity activity,
+            String customActivityName,
+            int minDurationMinutes,
+            TemperaturePreference temperaturePreference,
+            WindPreference windPreference,
+            PrecipitationPreference precipitationPreference) {
+        update(name, locationId, locationName, activity, customActivityName, minDurationMinutes,
+                temperaturePreference, windPreference, precipitationPreference);
+    }
+
+    /** Updates a profile with a predefined activity (no custom activity name). */
     public final void update(
             String name,
             int locationId,
@@ -103,10 +126,25 @@ public class SearchProfile {
             TemperaturePreference temperaturePreference,
             WindPreference windPreference,
             PrecipitationPreference precipitationPreference) {
+        update(name, locationId, locationName, activity, null, minDurationMinutes,
+                temperaturePreference, windPreference, precipitationPreference);
+    }
+
+    public final void update(
+            String name,
+            int locationId,
+            String locationName,
+            Activity activity,
+            String customActivityName,
+            int minDurationMinutes,
+            TemperaturePreference temperaturePreference,
+            WindPreference windPreference,
+            PrecipitationPreference precipitationPreference) {
         this.name = name;
         this.locationId = locationId;
         this.locationName = normalizeLocationName(locationName);
         this.activity = activity;
+        this.customActivityName = activity == null ? null : activity.customNameOrNull(customActivityName);
         this.minDurationMinutes = minDurationMinutes;
         this.temperaturePreference = temperaturePreference;
         this.windPreference = windPreference;
@@ -151,6 +189,15 @@ public class SearchProfile {
 
     public Activity getActivity() {
         return activity;
+    }
+
+    public String getCustomActivityName() {
+        return customActivityName;
+    }
+
+    /** Activity as shown to the user, e.g. "Radfahren" or the custom name "Grillen". */
+    public String getActivityLabel() {
+        return activity == null ? "" : activity.displayName(customActivityName);
     }
 
     public int getMinDurationMinutes() {

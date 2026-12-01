@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${planning.activityLabel + ' – gemeinsam planen'})}">
+    <title>Gemeinsam planen – Wann passt es?</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('guest')}"></th:block>
+
+<main id="inhalt" class="container container--narrow page" tabindex="-1">
+    <header class="page-head">
+        <p class="eyebrow"><span th:text="${planning.hostName}">Anna</span> lädt dich ein</p>
+        <h1 class="page-title" th:text="${planning.activityLabel}">Grillen</h1>
+        <p th:replace="~{fragments/plan :: facts}"></p>
+    </header>
+
+    <div class="stack stack--wide">
+        <div id="beigetreten" class="notice notice--success" th:if="${joinedName != null}" role="status" tabindex="-1">
+            <p class="notice__title" th:text="${'Danke, ' + joinedName + ' – du bist dabei.'}">Danke, Ben – du bist dabei.</p>
+            <p>Dein Startort: <span th:text="${joinedPlace}">Potsdam, Brandenburg</span>.
+                Sobald <span th:text="${planning.hostName}">Anna</span> auswertet, erscheinen hier die Vorschläge.
+                Lade die Seite dann neu.</p>
+        </div>
+
+        <th:block th:if="${evaluated}"><section th:replace="~{fragments/plan :: evaluation}"></section></th:block>
+
+        <section class="surface stack" aria-labelledby="join-heading" th:unless="${joinedName != null}">
+            <h2 id="join-heading" class="panel-title" th:text="${evaluated ? 'Noch dazukommen' : 'Mitmachen'}">Mitmachen</h2>
+            <p th:unless="${evaluated}">Gib deinen Namen und deinen Startort ein. Daraus sucht die App Orte, die für alle gut erreichbar sind.</p>
+            <p th:if="${evaluated}">Die Auswertung oben ist schon fertig. Wenn du noch beitrittst, kann
+                <span th:text="${planning.hostName}">Anna</span> sie mit deinem Startort neu berechnen.</p>
+
+            <form class="join-form" th:action="@{/plans/{id}/join(id=${planning.id})}" method="post" novalidate>
+                <div class="field">
+                    <label class="label" for="name">Dein Name</label>
+                    <input type="text" id="name" name="name" maxlength="40" required autocomplete="given-name"
+                           th:value="${name}" placeholder="z. B. Ben"
+                           th:attr="aria-invalid=${nameError != null} ? 'true' : null,
+                                    aria-describedby=${nameError != null} ? 'name-error' : null">
+                    <p id="name-error" class="field-error" th:if="${nameError != null}" th:text="${nameError}"></p>
+                </div>
+                <div class="field">
+                    <label class="label" for="place">Dein Startort</label>
+                    <input type="text" id="place" name="place" maxlength="100" required autocomplete="address-level2"
+                           th:value="${place}" placeholder="Ort oder Postleitzahl"
+                           th:attr="aria-invalid=${placeError != null} ? 'true' : null,
+                                    aria-describedby=${placeError != null} ? 'place-hint place-error' : 'place-hint'">
+                    <p id="place-hint" class="hint">Ortsname oder Postleitzahl genügt, eine Adresse ist nicht nötig.</p>
+                    <p id="place-error" class="field-error" th:if="${placeError != null}" th:text="${placeError}"></p>
+                </div>
+                <fieldset class="choices" th:unless="${#lists.isEmpty(choices)}">
+                    <legend class="label">Welcher Ort ist gemeint?</legend>
+                    <label class="choice" th:each="choice, iteration : ${choices}">
+                        <input type="radio" name="choice" th:value="${choice.value()}" th:checked="${iteration.first}">
+                        <span class="choice__text">
+                            <span class="choice__name" th:text="${choice.place().name()}">Neustadt</span>
+                            <span class="choice__limit" th:text="${choice.place().details()}">Sachsen, Deutschland</span>
+                        </span>
+                    </label>
+                </fieldset>
+                <button type="submit" class="button button--primary button--block"
+                        th:text="${#lists.isEmpty(choices) ? 'Beitreten' : 'Mit diesem Ort beitreten'}">Beitreten</button>
+                <p class="hint">
+                    Gespeichert werden nur dein Name und dein Ort, keine Adresse und kein Konto.
+                    Die Planung wird nach sieben Tagen gelöscht.
+                </p>
+            </form>
+        </section>
+
+        <section class="surface stack" aria-labelledby="people-heading">
+            <h2 id="people-heading" class="panel-title">Bisher dabei</h2>
+            <p class="quiet" th:if="${participants.isEmpty()}">Noch niemand. Sei die erste Person!</p>
+            <ul class="people people--names" th:unless="${participants.isEmpty()}">
+                <li class="person" th:each="participant : ${participants}">
+                    <span class="person__name" th:text="${participant.name}">Ben</span>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

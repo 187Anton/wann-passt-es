@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Common ranking of place and time window, followed by an overview per place
+  with the link that selects the place. Used by the comparison of several
+  places and by the evaluation of a joint planning.
+-->
+<th:block th:fragment="ranking(comparison, selectHrefs, idPrefix)">
+    <section class="ranking-block" th:aria-labelledby="${idPrefix + '-heading'}">
+        <h2 th:id="${idPrefix + '-heading'}" class="section-title">Rangliste: wo und wann es passt</h2>
+
+        <th:block th:if="${comparison.hasWindows()}">
+            <p class="hint">
+                Alle Zeitfenster erfüllen die Wetterwünsche. Längere Fenster stehen weiter oben,
+                bei gleicher Länge das frühere.
+            </p>
+            <ol class="ranking">
+                <li class="rank" th:each="entry : ${comparison.shownEntries()}">
+                    <span class="rank__number" aria-hidden="true" th:text="${entry.rank()}">1</span>
+                    <div class="rank__body">
+                        <p class="rank__place">
+                            <span class="visually-hidden" th:text="${'Platz ' + entry.rank() + ': '}">Platz 1: </span>
+                            <strong th:text="${entry.place().name()}">Potsdam</strong>
+                            <span class="rank__details" th:text="${entry.place().details()}">Brandenburg, Deutschland</span>
+                        </p>
+                        <details class="window" th:if="${entry.window().hasWeather()}">
+                            <summary class="window__head">
+                                <span class="window__range"
+                                      th:text="${entry.window().spansMidnight() ? entry.window().rangeLabel()
+                                                : entry.dayLabel() + ' ' + entry.window().rangeLabel()}">Sa 06.12. 10:00–16:00</span>
+                                <span class="window__duration" th:text="${entry.window().durationLabel()}">6 Std.</span>
+                                <span class="window__toggle">Wetter</span>
+                            </summary>
+                            <div class="window__body">
+                                <p class="window__fit">Alle Wetterwünsche erfüllt</p>
+                                <dl class="weather">
+                                    <div>
+                                        <dt>Temperatur</dt>
+                                        <dd th:text="${entry.window().weather().temperature()}">12 bis 17 °C</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Wind</dt>
+                                        <dd th:text="${entry.window().weather().wind()}">5 bis 12 km/h</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Niederschlag</dt>
+                                        <dd th:text="${entry.window().weather().precipitation()}">0,0 mm/h</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </details>
+                        <p class="window" th:unless="${entry.window().hasWeather()}">
+                            <span class="window__range"
+                                  th:text="${entry.window().spansMidnight() ? entry.window().rangeLabel()
+                                            : entry.dayLabel() + ' ' + entry.window().rangeLabel()}">Sa 06.12. 10:00–16:00</span>
+                            <span class="window__duration" th:text="${entry.window().durationLabel()}">6 Std.</span>
+                        </p>
+                    </div>
+                </li>
+            </ol>
+            <p class="hint" th:if="${comparison.hiddenEntryCount() > 0}"
+               th:text="${'Dazu kommen ' + comparison.hiddenEntryCount() + ' kürzere Zeitfenster. Wähle unten einen Ort, um alle seine Zeitfenster zu sehen.'}">
+                Dazu kommen 4 kürzere Zeitfenster.
+            </p>
+        </th:block>
+
+        <div class="empty empty--inline" th:unless="${comparison.hasWindows()}">
+            <h3 class="empty__title">An keinem der Orte passt es im gewählten Zeitraum</h3>
+            <p>
+                Kein Ort hat einen Abschnitt, in dem alle Wetterwünsche für die Mindestdauer erfüllt sind.
+                Ein längerer Zeitraum, eine kürzere Mindestdauer oder großzügigere Wünsche helfen oft.
+            </p>
+        </div>
+    </section>
+
+    <section class="ranking-block" th:aria-labelledby="${idPrefix + '-places-heading'}">
+        <h2 th:id="${idPrefix + '-places-heading'}" class="section-title">Orte im Überblick</h2>
+        <ul class="place-results">
+            <li class="place-result" th:each="result : ${comparison.placesByRank()}">
+                <div class="place-result__main">
+                    <p class="place-result__name">
+                        <strong th:text="${result.place().name()}">Potsdam</strong>
+                        <span class="rank__details" th:text="${result.place().details()}">Brandenburg, Deutschland</span>
+                    </p>
+                    <p class="place-result__status" th:if="${result.hasWindows()}"
+                       th:text="${(result.windowCount() == 1 ? '1 Zeitfenster' : result.windowCount() + ' Zeitfenster')
+                                 + ' · längstes ' + result.longestLabel() + ' · bester Platz ' + result.bestRank()}">
+                        3 Zeitfenster · längstes 6 Std. · bester Platz 1
+                    </p>
+                    <p class="place-result__status" th:if="${!result.hasWindows() and result.hasData()}">Kein passendes Zeitfenster</p>
+                    <p class="place-result__status" th:if="${!result.hasData()}">Keine Vorhersagedaten für den Zeitraum</p>
+                </div>
+                <a class="button button--secondary" th:if="${selectHrefs[result.index()] != null}"
+                   th:href="@{${selectHrefs[result.index()]}}">Ort auswählen<span class="visually-hidden"
+                        th:text="${': ' + result.place().name()}"></span></a>
+            </li>
+        </ul>
+        <p class="hint" th:unless="${#maps.isEmpty(selectHrefs)}">„Ort auswählen“ öffnet die Planung für diesen Ort mit allen Zeitfenstern im Tagesverlauf.</p>
+    </section>
+</th:block>
+
+</body>
+</html>
