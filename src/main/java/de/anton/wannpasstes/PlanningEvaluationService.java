@@ -45,6 +45,7 @@ public class PlanningEvaluationService {
             List<ParticipantDistance> distances,
             long longestMinutes,
             long totalMinutes,
+            double maxDistanceKm,
             int rank) {
 
         public boolean hasWindows() {
@@ -80,13 +81,15 @@ public class PlanningEvaluationService {
                 .comparing((CandidateResult result) -> result.bestWindow() == null)
                 .thenComparing(result -> -result.longestMinutes())
                 .thenComparing(result -> -result.totalMinutes())
+                .thenComparingDouble(CandidateResult::maxDistanceKm)
                 .thenComparing(result -> result.place().name(), String.CASE_INSENSITIVE_ORDER));
 
         List<CandidateResult> ranked = new ArrayList<>();
         for (int i = 0; i < results.size(); i++) {
             CandidateResult result = results.get(i);
             ranked.add(new CandidateResult(result.place(), result.view(), result.bestWindow(),
-                    result.distances(), result.longestMinutes(), result.totalMinutes(), i + 1));
+                    result.distances(), result.longestMinutes(), result.totalMinutes(),
+                    result.maxDistanceKm(), i + 1));
         }
         return new Evaluation(ranked, periodLabel(period));
     }
@@ -160,6 +163,7 @@ public class PlanningEvaluationService {
                 distances,
                 longest,
                 total,
+                candidate.maxDistanceKm(),
                 0);
     }
 

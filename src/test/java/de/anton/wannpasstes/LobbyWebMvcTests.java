@@ -274,7 +274,7 @@ class LobbyWebMvcTests {
                         new LargerPlaces.Place("Erfurt", "DE", 50.98, 11.03, 214_000, ZONE.getId()),
                         view, null,
                         List.of(new PlanningEvaluationService.ParticipantDistance("Anna", 240.2, "240,2 km")),
-                        0, 0, 1);
+                        0, 0, 240.2, 1);
         when(evaluationService.evaluate(withTwo)).thenReturn(
                 new PlanningEvaluationService.Evaluation(List.of(candidate), "am 01.12."));
 

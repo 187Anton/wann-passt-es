@@ -64,6 +64,11 @@
     box-sizing: border-box;
 }
 
+/* Author display rules (e.g. .field { display: grid }) must not re-show hidden elements. */
+[hidden] {
+    display: none !important;
+}
+
 html {
     -webkit-text-size-adjust: 100%;
 }

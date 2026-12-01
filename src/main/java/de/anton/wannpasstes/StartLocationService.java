@@ -28,10 +28,9 @@ public class StartLocationService {
         }
 
         if (input.chars().allMatch(Character::isDigit) && (input.length() == 4 || input.length() == 5)) {
-            Optional<PostalCodeClient.StartPlace> byPostalCode = postalCodeClient.lookup(input);
-            if (byPostalCode.isPresent()) {
-                return byPostalCode;
-            }
+            // Numeric input is a postal code. Do not fall back to a name search:
+            // numeric searches can match unrelated places in other countries.
+            return postalCodeClient.lookup(input);
         }
 
         List<GeocodingResponse.Location> results = geocodingClient.search(input);

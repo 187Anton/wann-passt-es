@@ -130,7 +130,9 @@ public class PublicUrlResolver {
         }
         for (int i = 0; i < stripped.length(); i++) {
             char c = stripped.charAt(i);
-            if (Character.isWhitespace(c) || Character.isISOControl(c) || c == '/' || c == '\\') {
+            boolean allowed = Character.isLetterOrDigit(c) || c == '.' || c == '-' || c == ':'
+                    || c == '[' || c == ']';
+            if (!allowed) {
                 return false;
             }
         }

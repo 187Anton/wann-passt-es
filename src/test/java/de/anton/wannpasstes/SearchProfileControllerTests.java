@@ -6,7 +6,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
@@ -86,5 +88,60 @@ class SearchProfileControllerTests {
         assertEquals("WEAK", redirect.get("windPreference"));
         assertEquals("DRY", redirect.get("precipitationPreference"));
         assertEquals("2026-10-28", redirect.get("searchDate"));
+    }
+
+    @Test
+    void savesAFreeActivityWithItsName() {
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+
+        String view = controller.saveProfile(
+                "Grillabend",
+                2950159,
+                "Berlin",
+                Activity.CUSTOM,
+                "  Grillen  ",
+                60,
+                TemperaturePreference.ANY,
+                WindPreference.ANY,
+                PrecipitationPreference.ANY,
+                null,
+                null,
+                null,
+                redirect);
+
+        ArgumentCaptor<SearchProfile> captor = ArgumentCaptor.forClass(SearchProfile.class);
+        verify(repository).save(captor.capture());
+
+        SearchProfile saved = captor.getValue();
+        assertEquals(Activity.CUSTOM, saved.getActivity());
+        assertEquals("Grillen", saved.getCustomActivityName());
+        assertEquals("Grillen", saved.getActivityLabel());
+        assertEquals("redirect:/profiles", view);
+    }
+
+    @Test
+    void rejectsAFreeActivityWithoutAName() {
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+
+        String view = controller.saveProfile(
+                "Grillabend",
+                2950159,
+                "Berlin",
+                Activity.CUSTOM,
+                "  ",
+                60,
+                TemperaturePreference.ANY,
+                WindPreference.ANY,
+                PrecipitationPreference.ANY,
+                null,
+                null,
+                null,
+                redirect);
+
+        verify(repository, never()).save(any());
+        assertEquals("redirect:/", view);
+        assertTrue(redirect.getFlashAttributes().containsKey("activityError"));
+        assertEquals("CUSTOM", redirect.get("activity"));
+        assertEquals("  ", redirect.get("customActivityName"));
     }
 }

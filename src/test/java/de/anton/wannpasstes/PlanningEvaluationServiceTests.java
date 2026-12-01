@@ -110,6 +110,28 @@ class PlanningEvaluationServiceTests {
     }
 
     @Test
+    void breaksWeatherTiesByTheFairerDistance() {
+        WeatherClient weatherClient = mock(WeatherClient.class);
+        LargerPlaces places = new LargerPlaces(List.of(
+                new LargerPlaces.Place("Nord", "DE", 52.5, 10.3, 50_000, ZONE.getId()),
+                new LargerPlaces.Place("Mitte", "DE", 51.2, 10.8, 50_000, ZONE.getId()),
+                new LargerPlaces.Place("Süd", "DE", 49.8, 11.2, 50_000, ZONE.getId())));
+        when(weatherClient.fetchForecasts(anyList(), any()))
+                .thenReturn(List.of(forecast(3), forecast(3), forecast(3)));
+
+        PlanningEvaluationService service = new PlanningEvaluationService(
+                new MeetingPointFinder(places), weatherClient, new TimeWindowService());
+
+        PlanningEvaluationService.Evaluation evaluation = service.evaluate(planning());
+
+        for (int i = 1; i < evaluation.candidates().size(); i++) {
+            assertTrue(evaluation.candidates().get(i - 1).maxDistanceKm()
+                            <= evaluation.candidates().get(i).maxDistanceKm(),
+                    "candidates should be ordered by their longest individual distance");
+        }
+    }
+
+    @Test
     void needsTwoParticipantsForAnEvaluation() {
         WeatherClient weatherClient = mock(WeatherClient.class);
         LocalDate today = LocalDate.now(ZONE);

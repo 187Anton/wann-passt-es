@@ -290,4 +290,27 @@ class MainpageWebMvcTests {
                         containsString("<input type=\"hidden\" name=\"startDate\" value=\"" + start + "\">"),
                         containsString("<input type=\"hidden\" name=\"endDate\" value=\"" + end + "\">"))));
     }
+
+    @Test
+    void acceptsAFreeActivityAndShowsItsName() throws Exception {
+        when(weatherClient.fetchForecast(anyDouble(), anyDouble(), any())).thenReturn(List.of());
+
+        mvc.perform(get("/")
+                        .param("activity", "CUSTOM")
+                        .param("customActivityName", "  Grillen "))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("activityLabel", "Grillen"))
+                .andExpect(content().string(allOf(
+                        containsString("Grillen in Berlin"),
+                        containsString("value=\"Grillen\""))));
+    }
+
+    @Test
+    void rejectsAFreeActivityWithoutANameWithoutWeatherRequest() throws Exception {
+        mvc.perform(get("/").param("activity", "CUSTOM"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(containsString("Namen für deine eigene Aktivität")));
+
+        verify(weatherClient, never()).fetchForecast(anyDouble(), anyDouble(), any());
+    }
 }
