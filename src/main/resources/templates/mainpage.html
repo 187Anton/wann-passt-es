@@ -15,7 +15,7 @@
             <header class="summary">
                 <div class="summary__text">
                     <h1 id="results-heading" class="summary__title"
-                        th:text="${activity.label + ' in ' + locationName}">Spazieren gehen in Berlin</h1>
+                        th:text="${activityLabel + ' in ' + locationName}">Spazieren gehen in Berlin</h1>
                     <p class="summary__meta">
                         <span th:if="${result != null}" th:text="${result.periodLabel()}">Sa 22.11. – Mo 24.11.</span>
                         <span th:if="${dateError != null}">Zeitraum ungültig</span>
@@ -218,6 +218,7 @@
                     </div>
                     <input type="hidden" name="locationId" th:value="${locationId}">
                     <input type="hidden" name="activity" th:value="${activity.name()}">
+                    <input type="hidden" name="customActivityName" th:value="${customActivityName}">
                     <input type="hidden" name="minDurationMinutes" th:value="${minDurationMinutes}">
                     <input type="hidden" name="temperaturePreference" th:value="${temperaturePreference.name()}">
                     <input type="hidden" name="windPreference" th:value="${windPreference.name()}">
@@ -258,12 +259,25 @@
                 <div class="group">
                     <div class="field">
                         <label class="label" for="activity">Aktivität</label>
-                        <select id="activity" name="activity">
+                        <select id="activity" name="activity" data-activity-select>
                             <option th:each="option : ${activities}"
                                     th:value="${option.name()}"
                                     th:text="${option.label}"
                                     th:selected="${option == activity}">Spazieren gehen</option>
                         </select>
+                    </div>
+                    <div class="field" th:classappend="${activity.name() != 'CUSTOM'} ? 'js-collapsible' : ''"
+                         data-custom-activity-field>
+                        <label class="label" for="customActivityName">Eigene Aktivität</label>
+                        <input type="text" id="customActivityName" name="customActivityName"
+                               maxlength="60" autocomplete="off"
+                               th:value="${customActivityName}"
+                               th:attr="aria-invalid=${activityError != null} ? 'true' : null,
+                                        aria-describedby=${activityError != null} ? 'custom-activity-hint activity-error' : 'custom-activity-hint'"
+                               placeholder="z. B. Grillen">
+                        <p id="custom-activity-hint" class="hint">Wird nur verwendet, wenn oben „Eigene Aktivität“ gewählt ist.</p>
+                        <p id="activity-error" class="field-error" th:if="${activityError != null}"
+                           th:text="${activityError}" role="alert"></p>
                     </div>
                     <div class="field">
                         <label class="label" for="minDurationMinutes">Mindestdauer (Minuten)</label>

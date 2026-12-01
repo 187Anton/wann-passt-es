@@ -52,7 +52,7 @@ public class MainpageController {
             Model model) {
 
         return mainpage(locationId, minDurationMinutes, precipitationPreference, temperaturePreference,
-                windPreference, activity, searchDate, null, null, model, null);
+                windPreference, activity, "", searchDate, null, null, model, null);
     }
 
     @GetMapping("/")
@@ -72,6 +72,8 @@ public class MainpageController {
             WindPreference windPreference,
             @RequestParam(name = "activity", defaultValue = "WALKING")
             Activity activity,
+            @RequestParam(name = "customActivityName", required = false)
+            String customActivityName,
             @RequestParam(name = "searchDate", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate searchDate,
@@ -92,6 +94,7 @@ public class MainpageController {
                 : searchDate != null && endDate == null ? searchDate.toString() : "";
         String selectedEnd = endDate != null ? endDate.toString()
                 : searchDate != null && startDate == null ? searchDate.toString() : "";
+        String customActivity = activity.isCustom() ? ActivityNames.normalize(customActivityName) : "";
 
         try {
             GeocodingResponse.Location location =
@@ -113,11 +116,17 @@ public class MainpageController {
             model.addAttribute("maxSearchDate", lastDate.toString());
 
             Optional<SearchPeriod.Problem> problem = period.validate(today);
+            Optional<String> activityProblem = ActivityNames.validate(activity, customActivityName);
 
             if (problem.isPresent()) {
                 model.addAttribute("dateError", dateErrorMessage(problem.get(), today, lastDate));
                 setStatus(response, HttpServletResponse.SC_BAD_REQUEST);
-            } else {
+            }
+            if (activityProblem.isPresent()) {
+                model.addAttribute("activityError", activityProblem.get());
+                setStatus(response, HttpServletResponse.SC_BAD_REQUEST);
+            }
+            if (problem.isEmpty() && activityProblem.isEmpty()) {
                 List<WeatherHour> hours = weatherClient.fetchForecast(
                         location.latitude(),
                         location.longitude(),
@@ -167,6 +176,8 @@ public class MainpageController {
         model.addAttribute("windPreferences", WindPreference.values());
         model.addAttribute("activity", activity);
         model.addAttribute("activities", Activity.values());
+        model.addAttribute("activityLabel", ActivityNames.label(activity, customActivityName));
+        model.addAttribute("customActivityName", customActivity);
         model.addAttribute("startDate", selectedStart);
         model.addAttribute("endDate", selectedEnd);
 

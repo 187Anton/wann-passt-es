@@ -1,0 +1,231 @@
+# Larger places in Germany, Austria and Switzerland for fair meeting-point suggestions.
+# Source: GeoNames data via Open-Meteo geocoding API (https://open-meteo.com/), retrieved 2026-12-01.
+# Format: name<TAB>country<TAB>latitude<TAB>longitude<TAB>population<TAB>timezone
+Berlin	DE	52.52437	13.41053	3426354	Europe/Berlin
+Hamburg	DE	53.55073	9.99302	1973896	Europe/Berlin
+Wien	AT	48.20849	16.37208	1691468	Europe/Vienna
+München	DE	48.13743	11.57549	1505005	Europe/Berlin
+Köln	DE	50.93333	6.95	1024621	Europe/Berlin
+Frankfurt am Main	DE	50.11552	8.68417	650000	Europe/Berlin
+Düsseldorf	DE	51.22319	6.77927	618685	Europe/Berlin
+Stuttgart	DE	48.78232	9.17702	612663	Europe/Berlin
+Essen	DE	51.45657	7.01228	593085	Europe/Berlin
+Dortmund	DE	51.51494	7.466	588462	Europe/Berlin
+Dresden	DE	51.05089	13.73832	564904	Europe/Berlin
+Bremen	DE	53.07582	8.80717	546501	Europe/Berlin
+Nürnberg	DE	49.45421	11.07752	515543	Europe/Berlin
+Hannover	DE	52.37052	9.73322	515140	Europe/Berlin
+Leipzig	DE	51.33962	12.37129	504971	Europe/Berlin
+Duisburg	DE	51.43247	6.76516	504358	Europe/Berlin
+Zürich	CH	47.36667	8.55	415367	Europe/Zurich
+Bochum	DE	51.48165	7.21648	385729	Europe/Berlin
+Wuppertal	DE	51.25627	7.14816	360797	Europe/Berlin
+Bielefeld	DE	52.03333	8.53333	331906	Europe/Berlin
+Bonn	DE	50.73438	7.09549	330579	Europe/Berlin
+Münster	DE	51.96236	7.62571	308258	Europe/Berlin
+Mannheim	DE	49.4891	8.46694	307960	Europe/Berlin
+Graz	AT	47.06733	15.44197	303270	Europe/Vienna
+Augsburg	DE	48.37154	10.89851	301105	Europe/Berlin
+Wiesbaden	DE	50.08601	8.24435	288850	Europe/Berlin
+Karlsruhe	DE	49.00937	8.40444	283799	Europe/Berlin
+Gelsenkirchen	DE	51.50508	7.09654	270028	Europe/Berlin
+Aachen	DE	50.77664	6.08342	265208	Europe/Berlin
+Mönchengladbach	DE	51.18539	6.44172	261742	Europe/Berlin
+Kiel	DE	54.32133	10.13489	252668	Europe/Berlin
+Chemnitz	DE	50.8357	12.92922	247220	Europe/Berlin
+Braunschweig	DE	52.26594	10.52673	244715	Europe/Berlin
+Magdeburg	DE	52.13129	11.63189	244329	Europe/Berlin
+Krefeld	DE	51.33645	6.55381	237984	Europe/Berlin
+Halle (Saale)	DE	51.48158	11.97947	237865	Europe/Berlin
+Freiburg im Breisgau	DE	47.9959	7.85222	237460	Europe/Berlin
+Mainz	DE	49.98185	8.28008	222889	Europe/Berlin
+Oberhausen	DE	51.47805	6.8625	219176	Europe/Berlin
+Erfurt	DE	50.97734	11.03536	218793	Europe/Berlin
+Lübeck	DE	53.86893	10.68729	212207	Europe/Berlin
+Linz	AT	48.30639	14.28611	204846	Europe/Vienna
+Genf	CH	46.20222	6.14569	201741	Europe/Zurich
+Hagen	DE	51.36081	7.47168	198972	Europe/Berlin
+Rostock	DE	54.0887	12.14049	198293	Europe/Berlin
+Kassel	DE	51.31667	9.5	197230	Europe/Berlin
+Potsdam	DE	52.39886	13.06566	184754	Europe/Berlin
+Saarbrücken	DE	49.23262	7.00982	182971	Europe/Berlin
+Hamm	DE	51.68033	7.82089	178967	Europe/Berlin
+Basel	CH	47.55839	7.57327	177595	Europe/Zurich
+Herne	DE	51.5388	7.22572	172108	Europe/Berlin
+Darmstadt	DE	49.87167	8.65027	167029	Europe/Berlin
+Osnabrück	DE	52.27411	8.05056	166462	Europe/Berlin
+Solingen	DE	51.17343	7.0845	164359	Europe/Berlin
+Ludwigshafen am Rhein	DE	49.48121	8.44641	163196	Europe/Berlin
+Leverkusen	DE	51.0303	6.98432	162738	Europe/Berlin
+Oldenburg	DE	53.14039	8.21479	159218	Europe/Berlin
+Salzburg	AT	47.79941	13.04399	157245	Europe/Vienna
+Neuss	DE	51.19807	6.68504	152457	Europe/Berlin
+Regensburg	DE	49.01513	12.10161	151389	Europe/Berlin
+Heidelberg	DE	49.40768	8.69079	143345	Europe/Berlin
+Paderborn	DE	51.71905	8.75439	142161	Europe/Berlin
+Lausanne	CH	46.516	6.63282	139111	Europe/Zurich
+Würzburg	DE	49.79391	9.95121	133731	Europe/Berlin
+Innsbruck	AT	47.26266	11.39454	132493	Europe/Vienna
+Fürth	DE	49.47593	10.98856	132036	Europe/Berlin
+Wolfsburg	DE	52.4236	10.77597	123064	Europe/Berlin
+Göttingen	DE	51.53443	9.93228	122149	Europe/Berlin
+Bern	CH	46.94809	7.44744	121631	Europe/Zurich
+Heilbronn	DE	49.13995	9.22054	120733	Europe/Berlin
+Ingolstadt	DE	48.76508	11.42372	120658	Europe/Berlin
+Ulm	DE	48.39841	9.99155	120451	Europe/Berlin
+Bottrop	DE	51.52392	6.9285	119909	Europe/Berlin
+Pforzheim	DE	48.88436	8.69892	119313	Europe/Berlin
+Offenbach am Main	DE	50.10061	8.76647	119192	Europe/Berlin
+Bremerhaven	DE	53.55357	8.57553	118610	Europe/Berlin
+Remscheid	DE	51.17983	7.1925	117118	Europe/Berlin
+Reutlingen	DE	48.49144	9.20427	112627	Europe/Berlin
+Winterthur	CH	47.50564	8.72413	111840	Europe/Zurich
+Koblenz	DE	50.35357	7.57883	107319	Europe/Berlin
+Siegen	DE	50.87481	8.02431	107242	Europe/Berlin
+Bergisch Gladbach	DE	50.9856	7.13298	106184	Europe/Berlin
+Salzgitter	DE	52.15705	10.4154	104970	Europe/Berlin
+Jena	DE	50.92878	11.5899	104712	Europe/Berlin
+Gera	DE	50.88029	12.08187	104659	Europe/Berlin
+Moers	DE	51.45342	6.6326	103487	Europe/Berlin
+Hildesheim	DE	52.15077	9.95112	103052	Europe/Berlin
+Erlangen	DE	49.59099	11.00783	102675	Europe/Berlin
+Klagenfurt am Wörthersee	AT	46.62472	14.30528	100316	Europe/Vienna
+Trier	DE	49.75565	6.63935	100129	Europe/Berlin
+Zwickau	DE	50.72724	12.48839	98796	Europe/Berlin
+Kaiserslautern	DE	49.443	7.77161	98732	Europe/Berlin
+Schwerin	DE	53.62937	11.41316	96641	Europe/Berlin
+Gütersloh	DE	51.90693	8.37853	96180	Europe/Berlin
+Düren	DE	50.80434	6.49299	93440	Europe/Berlin
+Esslingen am Neckar	DE	48.73961	9.30473	92390	Europe/Berlin
+Iserlohn	DE	51.37547	7.70281	91811	Europe/Berlin
+Witten	DE	51.44362	7.35258	91808	Europe/Berlin
+Ratingen	DE	51.29724	6.84929	91606	Europe/Berlin
+Marl	DE	51.65671	7.09038	91398	Europe/Berlin
+Lünen	DE	51.61634	7.52872	91009	Europe/Berlin
+Gießen	DE	50.58727	8.67554	89179	Europe/Berlin
+Hanau	DE	50.13423	8.91418	88648	Europe/Berlin
+Velbert	DE	51.33537	7.04348	87669	Europe/Berlin
+Ludwigsburg	DE	48.89731	9.19161	87603	Europe/Berlin
+Flensburg	DE	54.78805	9.43722	85838	Europe/Berlin
+Cottbus	DE	51.75769	14.32888	84754	Europe/Berlin
+Wilhelmshaven	DE	53.5476	8.10395	84393	Europe/Berlin
+Minden	DE	52.28953	8.91455	82879	Europe/Berlin
+Norderstedt	DE	53.70177	9.99328	82844	Europe/Berlin
+Villingen-Schwenningen	DE	48.06226	8.49358	81770	Europe/Berlin
+Luzern	CH	47.05048	8.30635	81691	Europe/Zurich
+Konstanz	DE	47.66033	9.17582	81275	Europe/Berlin
+Worms	DE	49.63278	8.35916	81099	Europe/Berlin
+Neumünster	DE	54.07399	9.98456	80196	Europe/Berlin
+Dorsten	DE	51.66166	6.96514	79981	Europe/Berlin
+Rheine	DE	52.28222	7.44125	76491	Europe/Berlin
+Viersen	DE	51.25435	6.39441	76153	Europe/Berlin
+Delmenhorst	DE	53.0511	8.63091	75893	Europe/Berlin
+St. Gallen	CH	47.42391	9.37477	75833	Europe/Zurich
+Gladbeck	DE	51.57077	6.98593	75499	Europe/Berlin
+Arnsberg	DE	51.38333	8.08333	74879	Europe/Berlin
+Troisdorf	DE	50.80901	7.14968	74749	Europe/Berlin
+Bocholt	DE	51.83879	6.61531	73943	Europe/Berlin
+Detmold	DE	51.93855	8.87318	73680	Europe/Berlin
+Landshut	DE	48.52961	12.16179	71863	Europe/Berlin
+Lüneburg	DE	53.25122	10.41548	71260	Europe/Berlin
+Celle	DE	52.62264	10.08047	71010	Europe/Berlin
+Bamberg	DE	49.89873	10.90067	70047	Europe/Berlin
+Aschaffenburg	DE	49.97704	9.15214	68551	Europe/Berlin
+Neubrandenburg	DE	53.55735	13.26105	68082	Europe/Berlin
+Aalen	DE	48.83777	10.0933	67085	Europe/Berlin
+Dinslaken	DE	51.56227	6.7434	66993	Europe/Berlin
+Neuwied	DE	50.4336	7.47057	66805	Europe/Berlin
+Unna	DE	51.53795	7.68969	66734	Europe/Berlin
+Plauen	DE	50.4973	12.13782	66412	Europe/Berlin
+Herten	DE	51.59638	7.14387	65306	Europe/Berlin
+Grevenbroich	DE	51.09102	6.5827	64779	Europe/Berlin
+Fulda	DE	50.55162	9.67518	63760	Europe/Berlin
+Lugano	CH	46.01008	8.96004	63185	Europe/Zurich
+Kempten	DE	47.72674	10.31389	61399	Europe/Berlin
+Sindelfingen	DE	48.7	9.01667	61311	Europe/Berlin
+Schwäbisch Gmünd	DE	48.79947	9.79809	61216	Europe/Berlin
+Rosenheim	DE	47.85637	12.12247	60167	Europe/Berlin
+Rüsselsheim am Main	DE	49.98955	8.42251	59730	Europe/Berlin
+Offenburg	DE	48.47377	7.94495	59238	Europe/Berlin
+Stralsund	DE	54.30911	13.0818	58976	Europe/Berlin
+Villach	AT	46.61028	13.85583	58882	Europe/Vienna
+Friedrichshafen	DE	47.65689	9.47554	58403	Europe/Berlin
+Görlitz	DE	51.15518	14.98853	57751	Europe/Berlin
+Frankfurt (Oder)	DE	52.34714	14.55062	57107	Europe/Berlin
+Baden-Baden	DE	48.7606	8.23975	56881	Europe/Berlin
+St. Augustin	DE	50.77538	7.197	56094	Europe/Berlin
+Eschweiler	DE	50.81854	6.27184	55778	Europe/Berlin
+Ahlen	DE	51.76338	7.8887	55280	Europe/Berlin
+Biel	CH	47.13713	7.24608	55120	Europe/Zurich
+Bad Salzuflen	DE	52.0862	8.74434	54899	Europe/Berlin
+Hürth	DE	50.87079	6.86761	54678	Europe/Berlin
+Neustadt an der Weinstraße	DE	49.35009	8.13886	53984	Europe/Berlin
+Gummersbach	DE	51.02608	7.56473	53131	Europe/Berlin
+Waiblingen	DE	48.83241	9.31641	52945	Europe/Berlin
+Nordhorn	DE	52.43081	7.06833	52803	Europe/Berlin
+Greifswald	DE	54.08905	13.40244	52731	Europe/Berlin
+Wetzlar	DE	50.56109	8.50495	52656	Europe/Berlin
+Frechen	DE	50.91485	6.8118	52309	Europe/Berlin
+Bad Homburg vor der Höhe	DE	50.22683	8.61816	51859	Europe/Berlin
+Emden	DE	53.36592	7.20846	51526	Europe/Berlin
+Ibbenbüren	DE	52.27964	7.71457	50577	Europe/Berlin
+Passau	DE	48.5665	13.43122	50560	Europe/Berlin
+Schwerte	DE	51.44387	7.5675	50399	Europe/Berlin
+Speyer	DE	49.32083	8.43111	50343	Europe/Berlin
+Neunkirchen	DE	49.34449	7.18045	49843	Europe/Berlin
+Dornbirn	AT	47.41427	9.74195	49278	Europe/Vienna
+Ravensburg	DE	47.78198	9.61062	48825	Europe/Berlin
+Rastatt	DE	48.85851	8.20965	47906	Europe/Berlin
+Bruchsal	DE	49.12426	8.59804	47784	Europe/Berlin
+Lörrach	DE	47.61497	7.66457	47002	Europe/Berlin
+Wismar	DE	53.89218	11.45563	45255	Europe/Berlin
+Wiener Neustadt	AT	47.80485	16.23196	44820	Europe/Vienna
+Straubing	DE	48.88126	12.57385	44580	Europe/Berlin
+Memmingen	DE	47.98372	10.18527	44192	Europe/Berlin
+Nordhausen	DE	51.5018	10.7957	43912	Europe/Berlin
+Thun	CH	46.75118	7.62166	43723	Europe/Zurich
+Freising	DE	48.40351	11.74876	42570	Europe/Berlin
+Kaufbeuren	DE	47.88238	10.62192	42505	Europe/Berlin
+Nettetal	DE	51.31667	6.28333	42417	Europe/Berlin
+Eberswalde	DE	52.83492	13.81951	41980	Europe/Berlin
+Bautzen	DE	51.18035	14.43494	41972	Europe/Berlin
+Landau in der Pfalz	DE	49.19844	8.11692	41612	Europe/Berlin
+Wunstorf	DE	52.42409	9.43783	41211	Europe/Berlin
+Völklingen	DE	49.25162	6.85873	40952	Europe/Berlin
+Eisenach	DE	50.9807	10.31522	40747	Europe/Berlin
+Aurich	DE	53.46963	7.48239	40319	Europe/Berlin
+Dachau	DE	48.26	11.43402	39740	Europe/Berlin
+Kehl	DE	48.57297	7.81523	39584	Europe/Berlin
+Schwabach	DE	49.33047	11.02346	38554	Europe/Berlin
+Freiburg	CH	46.80237	7.15128	38365	Europe/Zurich
+Saarlouis	DE	49.31366	6.75154	38333	Europe/Berlin
+Steyr	AT	48.04274	14.42127	38331	Europe/Vienna
+La Chaux-de-Fonds	CH	47.09993	6.82586	37942	Europe/Zurich
+Stendal	DE	52.60578	11.86091	37722	Europe/Berlin
+Bitterfeld-Wolfen	DE	51.62355	12.32395	36592	Europe/Berlin
+Schaffhausen	CH	47.69732	8.63493	36587	Europe/Zurich
+Chur	CH	46.84986	9.53287	35373	Europe/Zurich
+Zweibrücken	DE	49.24686	7.36977	35221	Europe/Berlin
+Tuttlingen	DE	47.98464	8.8177	34847	Europe/Berlin
+Balingen	DE	48.27525	8.85464	34414	Europe/Berlin
+Meppen	DE	52.69064	7.29097	34198	Europe/Berlin
+Leer	DE	53.23157	7.461	33886	Europe/Berlin
+Erding	DE	48.30603	11.90686	33519	Europe/Berlin
+Neuenburg	CH	46.99179	6.931	33475	Europe/Zurich
+Feldkirch	AT	47.23645	9.59734	33420	Europe/Vienna
+Weil am Rhein	DE	47.59331	7.62082	32236	Europe/Berlin
+Wernigerode	DE	51.83652	10.78216	32167	Europe/Berlin
+Cloppenburg	DE	52.84755	8.04745	31177	Europe/Berlin
+Merzig	DE	49.44331	6.63874	31118	Europe/Berlin
+Deggendorf	DE	48.84085	12.96068	31081	Europe/Berlin
+Zug	CH	47.17242	8.51745	30542	Europe/Zurich
+Bregenz	AT	47.50311	9.7471	29806	Europe/Vienna
+Emmendingen	DE	48.12096	7.85359	27383	Europe/Berlin
+Landsberg am Lech	DE	48.04819	10.88282	27017	Europe/Berlin
+Garmisch-Partenkirchen	DE	47.49209	11.09576	26022	Europe/Berlin
+Rottweil	DE	48.16783	8.62719	25510	Europe/Berlin
+Traun	AT	48.22086	14.23833	25345	Europe/Vienna
+Starnberg	DE	48.00193	11.34416	23940	Europe/Berlin
+Lustenau	AT	47.42642	9.65851	22821	Europe/Vienna
+St. Pölten	AT	48.20762	15.63725	21911	Europe/Vienna
+Germersheim	DE	49.2144	8.36687	20972	Europe/Berlin

@@ -20,6 +20,7 @@ public class SearchProfile {
 
     public static final int NAME_MAX_LENGTH = 100;
     public static final int LOCATION_NAME_MAX_LENGTH = 200;
+    public static final int CUSTOM_ACTIVITY_MAX_LENGTH = ActivityNames.CUSTOM_NAME_MAX_LENGTH;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,6 +47,11 @@ public class SearchProfile {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Activity activity;
+
+    /** Name of a free activity; {@code null} for the predefined activities. */
+    @Size(max = CUSTOM_ACTIVITY_MAX_LENGTH)
+    @Column(length = CUSTOM_ACTIVITY_MAX_LENGTH)
+    private String customActivityName;
 
     @Min(1)
     @Column(nullable = false)
@@ -90,7 +96,21 @@ public class SearchProfile {
             TemperaturePreference temperaturePreference,
             WindPreference windPreference,
             PrecipitationPreference precipitationPreference) {
-        update(name, locationId, locationName, activity, minDurationMinutes,
+        this(name, locationId, locationName, activity, null, minDurationMinutes,
+                temperaturePreference, windPreference, precipitationPreference);
+    }
+
+    public SearchProfile(
+            String name,
+            int locationId,
+            String locationName,
+            Activity activity,
+            String customActivityName,
+            int minDurationMinutes,
+            TemperaturePreference temperaturePreference,
+            WindPreference windPreference,
+            PrecipitationPreference precipitationPreference) {
+        update(name, locationId, locationName, activity, customActivityName, minDurationMinutes,
                 temperaturePreference, windPreference, precipitationPreference);
     }
 
@@ -103,14 +123,38 @@ public class SearchProfile {
             TemperaturePreference temperaturePreference,
             WindPreference windPreference,
             PrecipitationPreference precipitationPreference) {
+        update(name, locationId, locationName, activity, null, minDurationMinutes,
+                temperaturePreference, windPreference, precipitationPreference);
+    }
+
+    public final void update(
+            String name,
+            int locationId,
+            String locationName,
+            Activity activity,
+            String customActivityName,
+            int minDurationMinutes,
+            TemperaturePreference temperaturePreference,
+            WindPreference windPreference,
+            PrecipitationPreference precipitationPreference) {
         this.name = name;
         this.locationId = locationId;
         this.locationName = normalizeLocationName(locationName);
         this.activity = activity;
+        this.customActivityName = normalizeCustomActivityName(activity, customActivityName);
         this.minDurationMinutes = minDurationMinutes;
         this.temperaturePreference = temperaturePreference;
         this.windPreference = windPreference;
         this.precipitationPreference = precipitationPreference;
+    }
+
+    /** Trims a free activity name; only free activities keep a name. */
+    static String normalizeCustomActivityName(Activity activity, String customActivityName) {
+        if (activity == null || !activity.isCustom()) {
+            return null;
+        }
+        String trimmed = ActivityNames.normalize(customActivityName);
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     /** Trims a location name, maps blank names to {@code null} and caps the length. */
@@ -151,6 +195,15 @@ public class SearchProfile {
 
     public Activity getActivity() {
         return activity;
+    }
+
+    public String getCustomActivityName() {
+        return customActivityName;
+    }
+
+    /** "Grillen" for a free activity, otherwise the predefined label. */
+    public String getActivityLabel() {
+        return ActivityNames.label(activity, customActivityName);
     }
 
     public int getMinDurationMinutes() {

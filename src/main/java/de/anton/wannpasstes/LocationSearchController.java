@@ -38,6 +38,7 @@ public class LocationSearchController {
             @RequestParam(name = "locationId", required = false) Integer locationId,
             @RequestParam(name = "locationName", required = false) String locationName,
             @RequestParam(name = "activity", required = false) Activity activity,
+            @RequestParam(name = "customActivityName", required = false) String customActivityName,
             @RequestParam(name = "minDurationMinutes", required = false) Integer minDurationMinutes,
             @RequestParam(name = "temperaturePreference", required = false)
             TemperaturePreference temperaturePreference,
@@ -61,6 +62,7 @@ public class LocationSearchController {
             put(context, "profileName", profileName);
         }
         put(context, "activity", activity == null ? null : activity.name());
+        put(context, "customActivityName", customActivityName);
         put(context, "minDurationMinutes", minDurationMinutes);
         put(context, "temperaturePreference", temperaturePreference == null ? null : temperaturePreference.name());
         put(context, "windPreference", windPreference == null ? null : windPreference.name());

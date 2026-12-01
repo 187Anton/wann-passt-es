@@ -47,7 +47,7 @@ public class SearchProfileController {
             String searchDate,
             RedirectAttributes redirectAttributes) {
 
-        return saveProfile(profileName, locationId, null, activity, minDurationMinutes,
+        return saveProfile(profileName, locationId, null, activity, "", minDurationMinutes,
                 temperaturePreference, windPreference, precipitationPreference,
                 searchDate, null, null, redirectAttributes);
     }
@@ -62,6 +62,8 @@ public class SearchProfileController {
             String locationName,
             @RequestParam(name = "activity")
             Activity activity,
+            @RequestParam(name = "customActivityName", required = false)
+            String customActivityName,
             @RequestParam(name = "minDurationMinutes")
             @Min(1) int minDurationMinutes,
             @RequestParam(name = "temperaturePreference")
@@ -79,14 +81,17 @@ public class SearchProfileController {
             RedirectAttributes redirectAttributes) {
 
         Optional<String> nameError = ProfileNames.validate(profileName, repository, null);
+        Optional<String> activityError = ActivityNames.validate(activity, customActivityName);
 
-        if (nameError.isPresent()) {
-            redirectAttributes.addFlashAttribute("profileError", nameError.get());
+        if (nameError.isPresent() || activityError.isPresent()) {
+            nameError.ifPresent(message -> redirectAttributes.addFlashAttribute("profileError", message));
+            activityError.ifPresent(message -> redirectAttributes.addFlashAttribute("activityError", message));
             redirectAttributes.addFlashAttribute("profileName", profileName);
 
             // Keep the current selection so nothing has to be entered again.
             redirectAttributes.addAttribute("locationId", locationId);
             redirectAttributes.addAttribute("activity", activity);
+            redirectAttributes.addAttribute("customActivityName", customActivityName);
             redirectAttributes.addAttribute(
                     "minDurationMinutes", minDurationMinutes);
             redirectAttributes.addAttribute(
@@ -109,6 +114,7 @@ public class SearchProfileController {
                 locationId,
                 locationName,
                 activity,
+                customActivityName,
                 minDurationMinutes,
                 temperaturePreference,
                 windPreference,

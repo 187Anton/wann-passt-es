@@ -5,7 +5,9 @@ public enum Activity {
     WALKING("Spazieren gehen"),
     RUNNING("Laufen"),
     CYCLING("Radfahren"),
-    HIKING("Wandern");
+    HIKING("Wandern"),
+    /** Free activity; the name is stored separately in {@code customActivityName}. */
+    CUSTOM("Eigene Aktivität");
 
     private final String label;
 
@@ -15,5 +17,9 @@ public enum Activity {
 
     public String getLabel() {
         return label;
+    }
+
+    public boolean isCustom() {
+        return this == CUSTOM;
     }
 }

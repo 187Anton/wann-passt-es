@@ -68,9 +68,23 @@
         });
     }
 
+    /** Shows the free activity name field only while "Eigene Aktivität" is selected. */
+    function toggleCustomActivityField(select) {
+        var field = document.querySelector('[data-custom-activity-field]');
+        if (!field) {
+            return;
+        }
+        function sync() {
+            field.hidden = select.value !== 'CUSTOM';
+        }
+        sync();
+        select.addEventListener('change', sync);
+    }
+
     document.querySelectorAll('form[data-carry-from]').forEach(carryCurrentValues);
     document.querySelectorAll('form[data-confirm]').forEach(confirmBeforeSubmit);
     document.querySelectorAll('form[data-loading-form]').forEach(showLoadingState);
+    document.querySelectorAll('select[data-activity-select]').forEach(toggleCustomActivityField);
 
     var startDate = document.getElementById('startDate');
     var endDate = document.getElementById('endDate');

@@ -39,6 +39,7 @@ public class SearchProfileEditController {
             @RequestParam(name = "locationId", required = false) Integer locationId,
             @RequestParam(name = "locationName", required = false) String locationName,
             @RequestParam(name = "activity", required = false) Activity activity,
+            @RequestParam(name = "customActivityName", required = false) String customActivityName,
             @RequestParam(name = "minDurationMinutes", required = false) Integer minDurationMinutes,
             @RequestParam(name = "temperaturePreference", required = false)
             TemperaturePreference temperaturePreference,
@@ -57,6 +58,7 @@ public class SearchProfileEditController {
             form.setLocationName(locationName);
         }
         if (activity != null) form.setActivity(activity);
+        if (customActivityName != null) form.setCustomActivityName(customActivityName);
         if (minDurationMinutes != null) form.setMinDurationMinutes(minDurationMinutes);
         if (temperaturePreference != null) form.setTemperaturePreference(temperaturePreference);
         if (windPreference != null) form.setWindPreference(windPreference);
@@ -107,6 +109,7 @@ public class SearchProfileEditController {
                 form.getLocationId(),
                 locationName,
                 form.getActivity(),
+                form.getCustomActivityName(),
                 form.getMinDurationMinutes(),
                 form.getTemperaturePreference(),
                 form.getWindPreference(),
@@ -134,6 +137,11 @@ public class SearchProfileEditController {
                     "Bitte gib eine Mindestdauer von mindestens 1 Minute ein.");
         }
         rejectIfMissing(bindingResult, "activity", form.getActivity(), "Bitte wähle eine Aktivität.");
+        if (!bindingResult.hasFieldErrors("customActivityName")) {
+            ActivityNames.validate(form.getActivity(), form.getCustomActivityName())
+                    .ifPresent(message -> bindingResult.rejectValue(
+                            "customActivityName", "customActivityName.invalid", message));
+        }
         rejectIfMissing(bindingResult, "temperaturePreference", form.getTemperaturePreference(),
                 "Bitte wähle einen Temperaturwunsch.");
         rejectIfMissing(bindingResult, "windPreference", form.getWindPreference(),
