@@ -25,6 +25,8 @@
             <nav class="site-nav" aria-label="Hauptnavigation">
                 <ul>
                     <li><a th:href="@{/}" th:attr="aria-current=${active == 'planning'} ? 'page' : null">Planung</a></li>
+                    <li><a th:href="@{/compare}" th:attr="aria-current=${active == 'compare'} ? 'page' : null">Ortsvergleich</a></li>
+                    <li><a th:href="@{/groups}" th:attr="aria-current=${active == 'groups'} ? 'page' : null">Gruppenplanung</a></li>
                     <li><a th:href="@{/locations}" th:attr="aria-current=${active == 'locations'} ? 'page' : null">Ortssuche</a></li>
                     <li><a th:href="@{/profiles}" th:attr="aria-current=${active == 'profiles'} ? 'page' : null">Suchprofile</a></li>
                 </ul>
@@ -38,7 +40,7 @@
         <p>
             Wetterdaten: <a href="https://open-meteo.com/">Open-Meteo</a>.
             Ortsdaten: <a href="https://www.geonames.org/">GeoNames</a>
-            über <a href="https://open-meteo.com/">Open-Meteo</a>.
+            über <a href="https://open-meteo.com/">Open-Meteo</a> und den lokalen Städtekatalog.
         </p>
         <p>
             Die Bewertung nutzt vorläufige Beispielgrenzen und stündliche Vorhersagewerte.

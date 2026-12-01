@@ -38,6 +38,7 @@ public class LocationSearchController {
             @RequestParam(name = "locationId", required = false) Integer locationId,
             @RequestParam(name = "locationName", required = false) String locationName,
             @RequestParam(name = "activity", required = false) Activity activity,
+            @RequestParam(name = "customActivity", required = false) String customActivity,
             @RequestParam(name = "minDurationMinutes", required = false) Integer minDurationMinutes,
             @RequestParam(name = "temperaturePreference", required = false)
             TemperaturePreference temperaturePreference,
@@ -61,6 +62,10 @@ public class LocationSearchController {
             put(context, "profileName", profileName);
         }
         put(context, "activity", activity == null ? null : activity.name());
+        if (customActivity != null) {
+            String customName = Activity.normalizeCustomName(customActivity);
+            context.put("customActivity", customName == null ? "" : customName);
+        }
         put(context, "minDurationMinutes", minDurationMinutes);
         put(context, "temperaturePreference", temperaturePreference == null ? null : temperaturePreference.name());
         put(context, "windPreference", windPreference == null ? null : windPreference.name());
@@ -86,7 +91,7 @@ public class LocationSearchController {
 
         List<LocationChoice> choices = locations.stream()
                 .map(location -> new LocationChoice(location,
-                        details(location),
+                        location.details(),
                         link(targetPath, context, location.id(), editingProfile ? location.name() : null)))
                 .toList();
 
@@ -104,12 +109,6 @@ public class LocationSearchController {
         model.addAttribute("hasContext", !context.isEmpty() || locationId != null);
         model.addAttribute("backHref", link(targetPath, context, locationId, editingProfile ? locationName : null));
         return "locations";
-    }
-
-    private static String details(GeocodingResponse.Location location) {
-        return java.util.stream.Stream.of(location.region(), location.country())
-                .filter(part -> part != null && !part.isBlank())
-                .collect(java.util.stream.Collectors.joining(", "));
     }
 
     private static void put(Map<String, String> map, String name, Object value) {

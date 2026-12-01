@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="activity(activity, customActivity)" class="stack">
+    <div class="field" th:with="options=${T(de.anton.wannpasstes.Activity).values()}">
+        <label class="label" for="activity">Aktivität</label>
+        <select id="activity" name="activity">
+            <option th:each="option : ${options}" th:value="${option.name()}"
+                    th:text="${option.label}" th:selected="${option == activity}">Spazieren gehen</option>
+        </select>
+    </div>
+    <div class="field">
+        <label class="label" for="customActivity">Eigene Aktivität (optional)</label>
+        <input type="text" id="customActivity" name="customActivity" maxlength="80"
+               th:value="${customActivity}" aria-describedby="custom-activity-hint" placeholder="z. B. Grillen">
+        <p class="hint" id="custom-activity-hint">Ein eigener Name ersetzt die ausgewählte Aktivität.</p>
+    </div>
+</div>
+<div th:fragment="settings(plan, datesRequired)" class="stack form-sections">
+    <fieldset class="group">
+        <legend class="group__title">Zeitraum</legend>
+        <div class="date-row">
+            <div class="field">
+                <label class="label" for="startDate">Von</label>
+                <input type="date" id="startDate" name="startDate" th:value="${plan.startDate}"
+                       th:min="${minSearchDate}" th:max="${maxSearchDate}" th:required="${datesRequired}">
+            </div>
+            <div class="field">
+                <label class="label" for="endDate">Bis</label>
+                <input type="date" id="endDate" name="endDate" th:value="${plan.endDate}"
+                       th:min="${minSearchDate}" th:max="${maxSearchDate}" th:required="${datesRequired}">
+            </div>
+        </div>
+        <p class="hint" th:unless="${datesRequired}">Ohne Angabe zählt der erste gemeinsame Vorhersagetag.</p>
+    </fieldset>
+
+    <div th:replace="~{fragments/planning :: activity(${plan.activity}, ${plan.customActivity})}"></div>
+
+    <fieldset class="group"
+              th:with="temperatures=${T(de.anton.wannpasstes.TemperaturePreference).values()},
+                       winds=${T(de.anton.wannpasstes.WindPreference).values()},
+                       precipitation=${T(de.anton.wannpasstes.PrecipitationPreference).values()}">
+        <legend class="group__title">Wetterwünsche</legend>
+        <div th:replace="~{fragments/planning :: preference('Temperatur', 'temperaturePreference',
+                         ${temperatures}, ${plan.temperaturePreference})}"></div>
+        <div th:replace="~{fragments/planning :: preference('Wind', 'windPreference', ${winds}, ${plan.windPreference})}"></div>
+        <div th:replace="~{fragments/planning :: preference('Niederschlag', 'precipitationPreference',
+                         ${precipitation}, ${plan.precipitationPreference})}"></div>
+        <div class="field">
+            <label class="label" for="minDurationMinutes">Mindestdauer (Minuten)</label>
+            <input type="number" id="minDurationMinutes" name="minDurationMinutes" min="1"
+                   inputmode="numeric" th:value="${plan.minDurationMinutes}" required>
+        </div>
+    </fieldset>
+</div>
+
+<div th:fragment="preference(label, name, options, selected)" class="field">
+    <label class="label" th:for="${name}" th:text="${label}">Wind</label>
+    <select th:name="${name}" th:id="${name}">
+        <option th:each="option : ${options}" th:value="${option.name()}"
+                th:text="${option.description}"
+                th:selected="${option == selected}">bis 15 km/h</option>
+    </select>
+</div>
+
+</body>
+</html>

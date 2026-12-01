@@ -47,6 +47,10 @@ public class SearchProfile {
     @Column(nullable = false)
     private Activity activity;
 
+    @Size(max = Activity.CUSTOM_NAME_LIMIT)
+    @Column(length = Activity.CUSTOM_NAME_LIMIT)
+    private String customActivity;
+
     @Min(1)
     @Column(nullable = false)
     private int minDurationMinutes;
@@ -147,6 +151,18 @@ public class SearchProfile {
     /** Location name, or a placeholder for older profiles without a stored name. */
     public String getLocationLabel() {
         return hasLocationName() ? locationName : "Unbekannter Ort (ID " + locationId + ")";
+    }
+
+    public String getCustomActivity() {
+        return customActivity;
+    }
+
+    void setCustomActivity(String customActivity) {
+        this.customActivity = Activity.normalizeCustomName(customActivity);
+    }
+
+    public String getActivityLabel() {
+        return activity.labelWith(customActivity);
     }
 
     public Activity getActivity() {

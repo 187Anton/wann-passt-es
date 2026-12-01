@@ -3,6 +3,7 @@ package de.anton.wannpasstes;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +15,8 @@ public record SearchPeriod(LocalDate startDate, LocalDate endDate) {
 
     /** Number of forecast days loaded from Open-Meteo, including today. */
     public static final int FORECAST_DAYS = 7;
+
+    private static final DateTimeFormatter GERMAN_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     public enum Problem {
         END_BEFORE_START,
@@ -90,4 +93,22 @@ public record SearchPeriod(LocalDate startDate, LocalDate endDate) {
     public boolean isSingleDay() {
         return startDate.equals(endDate);
     }
+
+    static String describeProblem(Problem problem, LocalDate today) {
+        return switch (problem) {
+            case END_BEFORE_START -> "Das Enddatum liegt vor dem Startdatum. "
+                    + "Bitte wähle ein Enddatum, das gleich oder später als das Startdatum ist.";
+            case OUTSIDE_FORECAST -> "Bitte wähle Daten zwischen dem " + GERMAN_DATE.format(today)
+                    + " und dem " + GERMAN_DATE.format(lastForecastDate(today))
+                    + ". Für andere Tage liegt keine Vorhersage vor.";
+        };
+    }
+
+    String description() {
+        if (isSingleDay()) {
+            return "am " + GERMAN_DATE.format(startDate);
+        }
+        return "vom " + GERMAN_DATE.format(startDate) + " bis " + GERMAN_DATE.format(endDate);
+    }
+
 }

@@ -47,7 +47,7 @@ public class SearchProfileController {
             String searchDate,
             RedirectAttributes redirectAttributes) {
 
-        return saveProfile(profileName, locationId, null, activity, minDurationMinutes,
+        return saveProfile(profileName, locationId, null, activity, null, minDurationMinutes,
                 temperaturePreference, windPreference, precipitationPreference,
                 searchDate, null, null, redirectAttributes);
     }
@@ -62,6 +62,7 @@ public class SearchProfileController {
             String locationName,
             @RequestParam(name = "activity")
             Activity activity,
+            @RequestParam(name = "customActivity", required = false) String customActivity,
             @RequestParam(name = "minDurationMinutes")
             @Min(1) int minDurationMinutes,
             @RequestParam(name = "temperaturePreference")
@@ -78,6 +79,7 @@ public class SearchProfileController {
             String endDate,
             RedirectAttributes redirectAttributes) {
 
+        String customName = Activity.normalizeCustomName(customActivity);
         Optional<String> nameError = ProfileNames.validate(profileName, repository, null);
 
         if (nameError.isPresent()) {
@@ -95,6 +97,7 @@ public class SearchProfileController {
             redirectAttributes.addAttribute(
                     "precipitationPreference", precipitationPreference);
 
+            addIfPresent(redirectAttributes, "customActivity", customName);
             addIfPresent(redirectAttributes, "searchDate", searchDate);
             addIfPresent(redirectAttributes, "startDate", startDate);
             addIfPresent(redirectAttributes, "endDate", endDate);
@@ -114,6 +117,7 @@ public class SearchProfileController {
                 windPreference,
                 precipitationPreference);
 
+        profile.setCustomActivity(customName);
         repository.save(profile);
 
         redirectAttributes.addFlashAttribute(

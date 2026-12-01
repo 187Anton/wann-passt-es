@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="results(comparison)">
+    <section class="stack" aria-labelledby="ranking-title">
+        <h2 class="panel-title" id="ranking-title">Passende Zeitfenster im Vergleich</h2>
+        <p class="hint" th:unless="${comparison.ranking().isEmpty()}">Längste Zeitfenster zuerst. Uhrzeiten gelten am jeweiligen Ort.</p>
+        <p th:if="${comparison.ranking().isEmpty()}">Für die gewählten Wetterwünsche und die Mindestdauer gibt es keine passenden Zeitfenster.</p>
+        <ol class="weather-ranking" th:unless="${comparison.ranking().isEmpty()}">
+            <li th:each="entry : ${comparison.ranking()}">
+                <div class="ranking-place">
+                    <a th:href="${'#place-' + entry.place().id()}" th:text="${entry.place().name()}">Berlin</a>
+                    <span class="hint" th:text="${entry.place().details()}">Deutschland</span>
+                </div>
+                <div class="ranking-time">
+                    <span class="hint" th:text="${entry.dayLabel()}">Samstag, 22. November</span>
+                    <span class="window__range" th:text="${entry.window().rangeLabel()}">17:00–20:00</span>
+                    <span class="window__duration" th:text="${entry.window().durationLabel()}">3 Std.</span>
+                </div>
+            </li>
+        </ol>
+    </section>
+
+    <section class="stack place-section" aria-labelledby="place-results-title">
+        <h2 class="panel-title" id="place-results-title">Zeitfenster je Ort</h2>
+        <nav class="place-links" aria-label="Ort für die Zeitansicht wählen">
+            <a class="button button--secondary" th:each="entry : ${comparison.places()}"
+               th:href="${'#place-' + entry.place().id()}" th:text="${entry.place().name()}">Berlin</a>
+        </nav>
+
+        <div class="place-results"
+             th:with="initialPlace=${comparison.ranking().isEmpty() ? comparison.places()[0].place() : comparison.ranking()[0].place()}">
+            <section class="stack place-result" th:each="entry : ${comparison.places()}"
+                     th:id="${'place-' + entry.place().id()}" tabindex="-1"
+                     th:classappend="${entry.place() == initialPlace} ? 'place-result--default'"
+                     th:aria-label="${'Zeitfenster für ' + entry.place().name()}">
+                <h3 class="group__title" th:text="${entry.place().name()}">Berlin</h3>
+                <p class="hint" th:text="${entry.place().details()}">Deutschland</p>
+                <p th:if="${!entry.hasData()}">Für diesen Ort liegen keine verwertbaren Wetterdaten vor.</p>
+                <p th:if="${entry.hasData() and entry.timeline().windowCount() == 0}">Kein passendes Zeitfenster im gewählten Zeitraum.</p>
+                <div th:if="${entry.timeline().windowCount() > 0}">
+                    <div th:replace="~{fragments/timeline :: timeline(${entry.timeline()}, ${entry.place().name()})}"></div>
+                </div>
+            </section>
+        </div>
+    </section>
+</th:block>
+</body>
+</html>

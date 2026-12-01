@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ortsvergleich – Wann passt es?')}">
+    <title>Ortsvergleich – Wann passt es?</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('compare')}"></th:block>
+
+<main id="inhalt" class="container page" tabindex="-1">
+    <header class="page-head">
+        <h1 class="page-title">Ortsvergleich</h1>
+        <p class="lead" th:if="${comparison == null}">Vergleiche das Wetter für dieselbe Aktivität an zwei bis fünf Orten.</p>
+        <p class="lead" th:if="${comparison != null}" th:text="${activityLabel + ' · ' + periodLabel}">Grillen</p>
+    </header>
+
+    <div class="comparison-layout" th:classappend="${comparison == null} ? 'comparison-layout--draft'">
+        <section th:if="${comparison != null}" class="surface comparison-results" aria-label="Ergebnisse">
+            <th:block th:replace="~{fragments/comparison :: results(${comparison})}"></th:block>
+        </section>
+
+        <form class="surface form-sections" th:action="@{/compare}" method="get" aria-label="Ortsvergleich einstellen">
+            <div class="notice notice--error" role="alert" th:if="${planningError != null}" th:text="${planningError}"></div>
+            <fieldset class="group">
+                <legend class="group__title">Orte</legend>
+
+                <div class="field" th:if="${selectedPlaces.size() < 5}">
+                    <label class="label" for="query">Ort hinzufügen</label>
+                    <div class="input-row">
+                        <input id="query" name="query" type="search" autocomplete="off" maxlength="120"
+                               th:value="${query}" placeholder="Ort oder Postleitzahl">
+                        <button class="button button--secondary" type="submit" name="action" value="find" formnovalidate>Suchen</button>
+                    </div>
+                </div>
+
+                <ul th:if="${matches != null and !matches.isEmpty()}" class="place-options" aria-label="Gefundene Orte">
+                    <li th:each="place : ${matches}">
+                        <button class="location-choice" type="submit" name="add" th:value="${place.id()}" formnovalidate>
+                            <span class="location-choice__text">
+                                <strong th:text="${place.name()}">Berlin</strong>
+                                <span class="location-choice__details" th:text="${place.details()}">Berlin, Deutschland</span>
+                            </span>
+                        </button>
+                    </li>
+                </ul>
+                <p class="hint" th:if="${matches != null and matches.isEmpty()}">Keine passenden Orte gefunden. Prüfe den Namen oder versuche es mit der Postleitzahl.</p>
+
+                <ul class="selected-places" th:if="${!selectedPlaces.isEmpty()}">
+                    <li th:each="place : ${selectedPlaces}">
+                        <input type="hidden" name="locationIds" th:value="${place.id()}">
+                        <span th:text="${place.name()}">Berlin</span>
+                        <button class="button button--quiet" type="submit" name="remove" th:value="${place.id()}"
+                                formnovalidate th:aria-label="${place.name() + ' entfernen'}">Entfernen</button>
+                    </li>
+                </ul>
+            </fieldset>
+
+            <div th:replace="~{fragments/planning :: settings(${plan}, false)}"></div>
+            <button type="submit" class="button button--primary button--block" name="action" value="compare">Zeitfenster vergleichen</button>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

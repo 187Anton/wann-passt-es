@@ -13,7 +13,6 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,8 +20,6 @@ import java.util.Optional;
 public class MainpageController {
 
     static final int DEFAULT_LOCATION_ID = 2950159;
-
-    private static final DateTimeFormatter GERMAN_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     private final WeatherClient weatherClient;
     private final TimeWindowService timeWindowService;
@@ -52,7 +49,7 @@ public class MainpageController {
             Model model) {
 
         return mainpage(locationId, minDurationMinutes, precipitationPreference, temperaturePreference,
-                windPreference, activity, searchDate, null, null, model, null);
+                windPreference, activity, null, searchDate, null, null, model, null);
     }
 
     @GetMapping("/")
@@ -72,6 +69,7 @@ public class MainpageController {
             WindPreference windPreference,
             @RequestParam(name = "activity", defaultValue = "WALKING")
             Activity activity,
+            @RequestParam(name = "customActivity", required = false) String customActivity,
             @RequestParam(name = "searchDate", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate searchDate,
@@ -84,6 +82,7 @@ public class MainpageController {
             Model model,
             HttpServletResponse response) {
 
+        String customName = Activity.normalizeCustomName(customActivity);
         List<TimeWindow> suitableWindows = List.of();
         String locationName = "den ausgewählten Ort";
         String locationDetails = "";
@@ -98,8 +97,8 @@ public class MainpageController {
                     geocodingClient.getLocation(locationId);
 
             locationName = location.name() == null ? "Ort " + locationId : location.name();
-            locationDetails = joinNonBlank(location.region(), location.country());
-            ZoneId zone = zoneOf(location);
+            locationDetails = location.details();
+            ZoneId zone = location.zone();
 
             OffsetDateTime now = OffsetDateTime.now(zone);
             LocalDate today = now.toLocalDate();
@@ -115,7 +114,7 @@ public class MainpageController {
             Optional<SearchPeriod.Problem> problem = period.validate(today);
 
             if (problem.isPresent()) {
-                model.addAttribute("dateError", dateErrorMessage(problem.get(), today, lastDate));
+                model.addAttribute("dateError", SearchPeriod.describeProblem(problem.get(), today));
                 setStatus(response, HttpServletResponse.SC_BAD_REQUEST);
             } else {
                 List<WeatherHour> hours = weatherClient.fetchForecast(
@@ -123,25 +122,19 @@ public class MainpageController {
                         location.longitude(),
                         zone);
 
-                OffsetDateTime from = now.isAfter(period.startAt(zone)) ? now : period.startAt(zone);
-                OffsetDateTime to = period.endAt(zone);
+                var criteria = new WeatherCriteria(temperaturePreference, windPreference,
+                        precipitationPreference, minDurationMinutes);
+                var evaluation = criteria.evaluate(timeWindowService, hours, period, zone, now);
+                suitableWindows = evaluation.windows();
 
-                boolean hasDataInPeriod = hours.stream()
-                        .anyMatch(hour -> !hour.getTime().isBefore(from) && !hour.getTime().isAfter(to));
-
-                suitableWindows = timeWindowService.findSuitableWindows(
-                        hours, from, to,
-                        temperaturePreference, windPreference, precipitationPreference,
-                        minDurationMinutes);
-
-                if (!hasDataInPeriod) {
+                if (!evaluation.hasData()) {
                     model.addAttribute("weatherNotice",
                             "Für den gewählten Zeitraum liegen keine verwertbaren Wetterdaten vor. "
                                     + "Bitte versuche es später erneut oder wähle einen anderen Zeitraum.");
                 }
 
-                model.addAttribute("result", ResultView.of(suitableWindows, period, zone, now, hours));
-                model.addAttribute("periodLabel", periodLabel(period));
+                model.addAttribute("result", evaluation.view());
+                model.addAttribute("periodLabel", period.description());
                 searchPerformed = true;
             }
 
@@ -167,40 +160,12 @@ public class MainpageController {
         model.addAttribute("windPreferences", WindPreference.values());
         model.addAttribute("activity", activity);
         model.addAttribute("activities", Activity.values());
+        model.addAttribute("customActivity", customName);
+        model.addAttribute("activityLabel", activity.labelWith(customName));
         model.addAttribute("startDate", selectedStart);
         model.addAttribute("endDate", selectedEnd);
 
         return "mainpage";
-    }
-
-    private static ZoneId zoneOf(GeocodingResponse.Location location) {
-        if (location.timezone() == null || location.timezone().isBlank()) {
-            throw new DateTimeException("Location has no time zone");
-        }
-        return ZoneId.of(location.timezone());
-    }
-
-    private static String dateErrorMessage(SearchPeriod.Problem problem, LocalDate today, LocalDate lastDate) {
-        return switch (problem) {
-            case END_BEFORE_START -> "Das Enddatum liegt vor dem Startdatum. "
-                    + "Bitte wähle ein Enddatum, das gleich oder später als das Startdatum ist.";
-            case OUTSIDE_FORECAST -> "Bitte wähle Daten zwischen dem " + GERMAN_DATE.format(today)
-                    + " und dem " + GERMAN_DATE.format(lastDate)
-                    + ". Für andere Tage liegt keine Vorhersage vor.";
-        };
-    }
-
-    private static String periodLabel(SearchPeriod period) {
-        if (period.isSingleDay()) {
-            return "am " + GERMAN_DATE.format(period.startDate());
-        }
-        return "vom " + GERMAN_DATE.format(period.startDate()) + " bis " + GERMAN_DATE.format(period.endDate());
-    }
-
-    private static String joinNonBlank(String... parts) {
-        return String.join(", ", java.util.Arrays.stream(parts)
-                .filter(part -> part != null && !part.isBlank())
-                .toList());
     }
 
     private static void setStatus(HttpServletResponse response, int status) {

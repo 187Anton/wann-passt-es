@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gemeinsame Planung – Wann passt es?')}">
+    <title>Gemeinsame Planung – Wann passt es?</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('groups')}"></th:block>
+
+<main id="inhalt" class="container page" th:classappend="${host != true and lobby.evaluation() == null} ? 'container--narrow'" tabindex="-1">
+    <header class="page-head">
+        <h1 class="page-title" th:text="${activityLabel}">Grillen</h1>
+        <p class="lead group-meta">
+            <span th:text="${periodLabel}">am 01.12.2026</span>
+            <span th:text="${'Organisiert von ' + lobby.hostName()}">Organisiert von Alex</span>
+        </p>
+    </header>
+
+    <div class="notice notice--error group-feedback" role="alert" th:if="${planningError != null}" th:text="${planningError}"></div>
+    <div class="notice notice--success group-feedback" role="status" th:if="${joined != null}" th:text="${joined}"></div>
+
+    <div class="lobby-layout" th:classappend="${host != true and lobby.evaluation() == null} ? 'lobby-layout--guest'">
+        <div class="form-sections lobby-main" th:if="${lobby.evaluation() != null}" th:with="evaluation=${lobby.evaluation()}">
+            <section class="surface stack" aria-labelledby="suggestions-title">
+                <h2 class="panel-title" id="suggestions-title">Vorgeschlagene Treffpunkte</h2>
+                <p class="hint">Sortiert nach der längsten Anreise. Die Entfernungen sind Luftlinien.</p>
+                <ol class="meeting-places">
+                    <li th:each="suggestion : ${evaluation.suggestions()}">
+                        <h3 class="group__title" th:text="${suggestion.place().name() + ' (' + suggestion.place().country() + ')'}">Potsdam (DE)</h3>
+                        <dl class="participant-distances">
+                            <div th:each="distance : ${suggestion.distances()}">
+                                <dt th:text="${distance.participantName()}">Alex</dt>
+                                <dd th:text="${distance.label()}">32 km</dd>
+                            </div>
+                        </dl>
+                    </li>
+                </ol>
+            </section>
+            <section class="surface comparison-results" aria-label="Wetterergebnis">
+                <p class="hint" th:if="${evaluationPeriodLabel != periodLabel}"
+                   th:text="${'Wetterauswertung ' + evaluationPeriodLabel}">Wetterauswertung am 02.12.2026</p>
+                <th:block th:replace="~{fragments/comparison :: results(${evaluation.weather()})}"></th:block>
+            </section>
+        </div>
+
+        <div th:if="${host == true}" class="lobby-sidebar">
+            <section class="surface stack invite-panel" aria-labelledby="invite-title">
+                <h2 id="invite-title" class="panel-title">Gruppe einladen</h2>
+                <div class="field">
+                    <label class="label" for="invite-link">Beitrittslink</label>
+                    <textarea id="invite-link" th:text="${inviteLink}" readonly rows="3" data-copy-link></textarea>
+                    <button class="button button--secondary" type="button" data-copy-button hidden>Link kopieren</button>
+                    <p class="hint" data-copy-status aria-live="polite"></p>
+                </div>
+                <img class="invite-qr" th:src="${inviteQr}" width="216" height="216" alt="QR-Code zum Beitrittslink">
+                <p class="hint">Wer den Link hat, kann beitreten und später das Ergebnis sehen.</p>
+                <a th:href="@{/groups/{id}/join(id=${lobby.id()})}">Selbst beitreten</a>
+            </section>
+
+            <section class="surface stack lobby-participants" aria-labelledby="participant-title">
+                <h2 id="participant-title" class="panel-title" th:text="${'Teilnehmende (' + lobby.participants().size() + ')'}">Teilnehmende (2)</h2>
+                <p th:if="${lobby.participants().isEmpty()}">Es ist noch niemand beigetreten.</p>
+                <ul class="participant-list" th:unless="${lobby.participants().isEmpty()}">
+                    <li th:each="participant : ${lobby.participants()}">
+                        <strong th:text="${participant.name()}">Alex</strong>
+                        <span th:text="${participant.start().name()}">Berlin</span>
+                    </li>
+                </ul>
+                <p class="hint" th:if="${lobby.participants().size() < 2}">Die Auswertung ist ab zwei Teilnehmenden möglich.</p>
+                <div class="lobby-actions">
+                    <a class="button button--secondary" th:href="@{/groups/{id}/host(id=${lobby.id()})}">Liste aktualisieren</a>
+                    <form th:action="@{/groups/{id}/evaluate(id=${lobby.id()})}" method="post" data-loading-form>
+                        <input type="hidden" name="ownerToken" th:value="${lobby.owner()}">
+                        <button class="button button--primary" type="submit" data-loading-text="Auswertung läuft …"
+                                th:disabled="${lobby.participants().size() < 2}">Treffpunkte auswerten</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <section th:if="${host != true}" class="surface stack guest-panel" aria-labelledby="join-title">
+            <h2 id="join-title" class="panel-title">Planung beitreten</h2>
+            <form class="stack" th:action="@{/groups/{id}/join(id=${lobby.id()})}" method="post">
+                <div class="field">
+                    <label class="label" for="name">Dein Anzeigename</label>
+                    <input type="text" id="name" name="name" th:value="${name}" maxlength="60" autocomplete="off" required>
+                </div>
+                <div class="field">
+                    <label class="label" for="query">Dein Startort</label>
+                    <input type="search" id="query" name="query" th:value="${query}" minlength="2" maxlength="120"
+                           autocomplete="off" placeholder="Ort oder Postleitzahl" aria-describedby="start-place-hint" required>
+                    <p class="hint" id="start-place-hint">Dein Name und dein Startort sind für den Host sichtbar. Im Ergebnis stehen dein Name und die Entfernungen.</p>
+                </div>
+                <button type="submit" class="button button--primary">Ort suchen</button>
+
+                <div th:if="${matches != null and !matches.isEmpty()}" class="stack">
+                    <h3 class="group__title">Startort auswählen</h3>
+                    <ul class="place-options">
+                        <li th:each="place : ${matches}">
+                            <button class="location-choice" type="submit" name="placeId" th:value="${place.id()}">
+                                <span class="location-choice__text">
+                                    <strong th:text="${place.name()}">Berlin</strong>
+                                    <span class="location-choice__details"
+                                          th:text="${place.details()}">Deutschland</span>
+                                </span>
+                                <span class="hint">Beitreten</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <p class="hint" th:if="${matches != null and matches.isEmpty()}">Keine passenden Orte gefunden. Prüfe den Namen oder versuche es mit der Postleitzahl.</p>
+            </form>
+        </section>
+
+        <section th:if="${host != true and lobby.evaluation() == null}" class="surface stack">
+            <h2 class="panel-title">Ergebnis</h2>
+            <p>Sobald der Host die Planung ausgewertet hat, erscheint das Ergebnis auf dieser Seite.</p>
+            <p><a th:href="@{/groups/{id}/join(id=${lobby.id()})}">Seite aktualisieren</a></p>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

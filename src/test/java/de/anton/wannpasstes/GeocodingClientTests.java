@@ -14,6 +14,27 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 class GeocodingClientTests {
 
     @Test
+    void postalCodeSearchKeepsOnlyPopulatedPlaces() {
+        var builder = RestClient.builder().baseUrl("https://geocoding-api.open-meteo.com");
+        var server = MockRestServiceServer.bindTo(builder).build();
+        var client = new GeocodingClient(builder.build());
+
+        String json = """
+                {"results":[
+                  {"id":2879139,"name":"Leipzig","latitude":51.34,"longitude":12.37,
+                   "timezone":"Europe/Berlin","feature_code":"PPLA"},
+                  {"id":2,"name":"Park","latitude":51.34,"longitude":12.38,"feature_code":"PRK"},
+                  {"id":3,"name":"Verlassener Ort","latitude":51.34,"longitude":12.39,"feature_code":"PPLQ"}
+                ]}
+                """;
+        server.expect(queryParam("name", "04109")).andRespond(withSuccess(json, MediaType.APPLICATION_JSON));
+
+        var matches = client.searchPlaces("04109");
+        assertEquals(List.of("Leipzig"), matches.stream().map(GeocodingResponse.Location::name).toList());
+        server.verify();
+    }
+
+    @Test
     void convertsSearchResponseToLocations() {
         RestClient.Builder builder = RestClient.builder()
                 .baseUrl("https://geocoding-api.open-meteo.com");

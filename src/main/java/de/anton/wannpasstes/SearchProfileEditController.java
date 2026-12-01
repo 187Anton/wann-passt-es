@@ -39,6 +39,7 @@ public class SearchProfileEditController {
             @RequestParam(name = "locationId", required = false) Integer locationId,
             @RequestParam(name = "locationName", required = false) String locationName,
             @RequestParam(name = "activity", required = false) Activity activity,
+            @RequestParam(name = "customActivity", required = false) String customActivity,
             @RequestParam(name = "minDurationMinutes", required = false) Integer minDurationMinutes,
             @RequestParam(name = "temperaturePreference", required = false)
             TemperaturePreference temperaturePreference,
@@ -57,6 +58,7 @@ public class SearchProfileEditController {
             form.setLocationName(locationName);
         }
         if (activity != null) form.setActivity(activity);
+        if (customActivity != null) form.setCustomActivity(customActivity);
         if (minDurationMinutes != null) form.setMinDurationMinutes(minDurationMinutes);
         if (temperaturePreference != null) form.setTemperaturePreference(temperaturePreference);
         if (windPreference != null) form.setWindPreference(windPreference);
@@ -111,6 +113,7 @@ public class SearchProfileEditController {
                 form.getTemperaturePreference(),
                 form.getWindPreference(),
                 form.getPrecipitationPreference());
+        profile.setCustomActivity(form.getCustomActivity());
         repository.save(profile);
 
         redirectAttributes.addFlashAttribute(
@@ -132,6 +135,11 @@ public class SearchProfileEditController {
                 && (form.getMinDurationMinutes() == null || form.getMinDurationMinutes() < 1)) {
             bindingResult.rejectValue("minDurationMinutes", "minDurationMinutes.invalid",
                     "Bitte gib eine Mindestdauer von mindestens 1 Minute ein.");
+        }
+        try {
+            Activity.normalizeCustomName(form.getCustomActivity());
+        } catch (PlanningInputException exception) {
+            bindingResult.rejectValue("customActivity", "customActivity.invalid", exception.getMessage());
         }
         rejectIfMissing(bindingResult, "activity", form.getActivity(), "Bitte wähle eine Aktivität.");
         rejectIfMissing(bindingResult, "temperaturePreference", form.getTemperaturePreference(),

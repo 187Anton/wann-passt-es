@@ -20,26 +20,38 @@ public class GeocodingClient {
         requestFactory.setConnectTimeout(Duration.ofSeconds(5));
         requestFactory.setReadTimeout(Duration.ofSeconds(10));
 
-        restClient = RestClient.builder().baseUrl("https://geocoding-api.open-meteo.com").requestFactory(requestFactory).build();
+        restClient = RestClient.builder().baseUrl("https://geocoding-api.open-meteo.com").requestFactory(requestFactory)
+                .requestInterceptor(OpenMeteoQuota.INSTANCE).build();
     }
 
     GeocodingClient(RestClient restClient) {
         this.restClient = restClient;
     }
 
+    List<GeocodingResponse.Location> searchPlaces(String name) {
+        return search(name).stream().filter(GeocodingResponse.Location::isPopulatedPlace).toList();
+    }
+
     public List<GeocodingResponse.Location> search(String name) {
         if (name == null || name.strip().length() < 2) {
             return List.of();
+        }
+
+        GeocodingResponse response = restClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/v1/search")
+                        .queryParam("name", "{name}")
+                        .queryParam("count", 5)
+                        .queryParam("language", "de")
+                        .queryParam("format", "json")
+                        .build(name.strip()))
+                .retrieve().body(GeocodingResponse.class);
+        if (response == null) {
+            throw new RestClientException("Geocoding API returned an empty response");
+        }
+        return response.results();
     }
 
-    GeocodingResponse response =restClient.get().uri(uriBuilder -> uriBuilder.path("/v1/search").queryParam("name", name.strip()).queryParam("count", 5).queryParam("language", "de").queryParam("format", "json").build()).retrieve().body(GeocodingResponse.class);
-
-    if (response == null) {
-        throw new RestClientException("Geocoding API returned an empty response");
-
-    }
-    return response.results();
-    }
     public GeocodingResponse.Location getLocation(int id) {
         if (id <= 0) {
             throw new IllegalArgumentException(
@@ -53,13 +65,20 @@ public class GeocodingClient {
                         .queryParam("language", "de")
                         .build())
                 .retrieve()
+                .onStatus(status -> status.value() == 400 || status.value() == 404,
+                        (request, response) -> { throw new UnknownLocationException(); })
                 .body(GeocodingResponse.Location.class);
 
         if (location == null || location.id() != id) {
-            throw new RestClientException(
-                    "Geocoding API returned no matching location");
+            throw new UnknownLocationException();
         }
-
         return location;
+    }
+
+    static class UnknownLocationException extends RestClientException {
+
+        UnknownLocationException() {
+            super("Geocoding API returned no matching location");
+        }
     }
 }

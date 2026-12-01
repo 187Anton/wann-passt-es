@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gruppenplanung – Wann passt es?')}">
+    <title>Gruppenplanung – Wann passt es?</title>
+</head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('groups')}"></th:block>
+
+<main id="inhalt" class="container container--narrow page" tabindex="-1">
+    <header class="page-head">
+        <h1 class="page-title">Gruppenplanung</h1>
+        <p class="lead">Lade deine Gruppe ein und findet passende Treffpunkte zwischen euren Startorten.</p>
+    </header>
+
+    <form class="surface form-sections" th:action="@{/groups}" method="post">
+        <div class="notice notice--error" role="alert" th:if="${planningError != null}" th:text="${planningError}"></div>
+        <div class="field">
+            <label class="label" for="hostName">Dein Anzeigename</label>
+            <input type="text" id="hostName" name="hostName" th:value="${hostName}"
+                   maxlength="60" autocomplete="off" required>
+        </div>
+        <div th:replace="~{fragments/planning :: settings(${plan}, true)}"></div>
+        <div class="stack">
+            <button type="submit" class="button button--primary button--block">Planung anlegen</button>
+            <p class="hint">Die Planung ist nach dem Anlegen 24 Stunden verfügbar.</p>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

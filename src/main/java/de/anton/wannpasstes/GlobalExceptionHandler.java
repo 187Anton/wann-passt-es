@@ -66,6 +66,11 @@ public class GlobalExceptionHandler {
         return badRequest(message);
     }
 
+    @ExceptionHandler(PlanningInputException.class)
+    public ModelAndView handlePlanningInput(PlanningInputException exception) {
+        return badRequest(exception.getMessage());
+    }
+
     @ExceptionHandler(ProfileNotFoundException.class)
     public ModelAndView handleProfileNotFound() {
         ModelAndView view = page(HttpStatus.NOT_FOUND,

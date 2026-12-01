@@ -72,6 +72,23 @@
     document.querySelectorAll('form[data-confirm]').forEach(confirmBeforeSubmit);
     document.querySelectorAll('form[data-loading-form]').forEach(showLoadingState);
 
+    var invite = document.querySelector('[data-copy-link]');
+    if (invite && navigator.clipboard) {
+        var copyButton = document.querySelector('[data-copy-button]');
+        var copyStatus = document.querySelector('[data-copy-status]');
+        copyButton.hidden = false;
+        copyButton.addEventListener('click', async function () {
+            try {
+                await navigator.clipboard.writeText(invite.value);
+                copyStatus.textContent = 'Link kopiert.';
+            } catch (error) {
+                invite.focus();
+                invite.select();
+                copyStatus.textContent = 'Kopiere den markierten Link.';
+            }
+        });
+    }
+
     var startDate = document.getElementById('startDate');
     var endDate = document.getElementById('endDate');
     if (startDate && endDate) {

@@ -2,6 +2,8 @@ package de.anton.wannpasstes;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.web.client.RestClient.RequestHeadersSpec;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -13,6 +15,9 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.ToDoubleFunction;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Component
 public class WeatherClient {
@@ -27,12 +32,12 @@ public class WeatherClient {
     public WeatherClient() {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
 
-
         requestFactory.setConnectTimeout(Duration.ofSeconds(5));
         requestFactory.setReadTimeout(Duration.ofSeconds(10));
 
         restClient = RestClient.builder()
                 .baseUrl("https://api.open-meteo.com")
+                .requestInterceptor(OpenMeteoQuota.INSTANCE)
                 .requestFactory(requestFactory)
                 .build();
     }
@@ -42,22 +47,61 @@ public class WeatherClient {
     public List<WeatherHour> fetchForecast(
             double latitude, double longitude, ZoneId zone) {
 
-        OpenMeteoResponse response = restClient.get()
+        OpenMeteoResponse response = forecast(latitude, longitude, zone.getId()).retrieve()
+                .body(OpenMeteoResponse.class);
+        return readHours(response, zone);
+    }
+
+    /** Open-Meteo returns an array in request order for multiple coordinates. */
+    List<List<WeatherHour>> fetchForecasts(List<GeocodingResponse.Location> places) {
+        List<ZoneId> zones = places.stream().map(GeocodingResponse.Location::zone).toList();
+        if (places.size() == 1) {
+            var place = places.getFirst();
+            return List.of(fetchForecast(place.latitude(), place.longitude(), zones.getFirst()));
+        }
+
+        List<OpenMeteoResponse> forecasts = forecast(
+                coordinates(places, GeocodingResponse.Location::latitude),
+                coordinates(places, GeocodingResponse.Location::longitude),
+                zones.stream().map(ZoneId::getId).collect(Collectors.joining(",")))
+                .retrieve().body(new ParameterizedTypeReference<>() {});
+        if (forecasts == null || forecasts.size() != places.size()) {
+            throw new RestClientException("Weather API returned an incomplete batch");
+        }
+        return IntStream.range(0, forecasts.size())
+                .mapToObj(index -> {
+                    OpenMeteoResponse forecast = forecasts.get(index);
+                    return forecast == null || forecast.hourly() == null
+                            ? List.<WeatherHour>of() : readHours(forecast, zones.get(index));
+                })
+                .toList();
+    }
+
+    private static String coordinates(List<GeocodingResponse.Location> places,
+                                      ToDoubleFunction<GeocodingResponse.Location> coordinate) {
+        return places.stream().map(place -> Double.toString(coordinate.applyAsDouble(place)))
+                .collect(Collectors.joining(","));
+    }
+
+    private RequestHeadersSpec<?> forecast(Object latitude, Object longitude, String timezone) {
+        return restClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/v1/forecast")
                         .queryParam("latitude", latitude)
                         .queryParam("longitude", longitude)
-                        .queryParam("hourly", "temperature_2m,wind_speed_10m," + "precipitation,weather_code")                        .queryParam("temperature_unit", "celsius")
+                        .queryParam("hourly", "temperature_2m,wind_speed_10m,precipitation,weather_code")
+                        .queryParam("temperature_unit", "celsius")
                         .queryParam("wind_speed_unit", "kmh")
                         .queryParam("precipitation_unit", "mm")
                         .queryParam("timeformat", "unixtime")
-                        .queryParam("timezone", zone.getId())
-                        .queryParam("forecast_days", 7)
+                        .queryParam("timezone", timezone)
+                        .queryParam("forecast_days", SearchPeriod.FORECAST_DAYS)
                         .build())
-                .retrieve()
-                .body(OpenMeteoResponse.class);
+                .header(OpenMeteoQuota.REQUEST_COST, Integer.toString(timezone.split(",").length));
+    }
 
-        if (response == null ||response.hourly() == null) {
+    private static List<WeatherHour> readHours(OpenMeteoResponse response, ZoneId zone) {
+        if (response == null || response.hourly() == null) {
             throw new RestClientException("Weather API returned no hourly data");
         }
         return toWeatherHours(response.hourly(), zone);

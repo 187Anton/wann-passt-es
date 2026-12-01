@@ -44,6 +44,7 @@
                 <input type="hidden" name="locationId" th:value="${profileForm.locationId}">
                 <input type="hidden" name="locationName" th:value="${profileForm.locationName}">
                 <input type="hidden" name="activity" th:value="${profileForm.activity}">
+                <input type="hidden" name="customActivity" th:value="${profileForm.customActivity}">
                 <input type="hidden" name="minDurationMinutes" th:value="${profileForm.minDurationMinutes}">
                 <input type="hidden" name="temperaturePreference" th:value="${profileForm.temperaturePreference}">
                 <input type="hidden" name="windPreference" th:value="${profileForm.windPreference}">
@@ -76,6 +77,15 @@
                                 th:text="${option.label}">Spazieren gehen</option>
                     </select>
                     <p class="field-error" th:if="${#fields.hasErrors('activity')}" th:errors="*{activity}"></p>
+                </div>
+                <div class="field">
+                    <label class="label" for="customActivity">Eigene Aktivität (optional)</label>
+                    <input type="text" th:field="*{customActivity}" maxlength="80"
+                           th:attr="aria-invalid=${#fields.hasErrors('customActivity')} ? 'true' : null"
+                           aria-describedby="custom-activity-hint">
+                    <p class="hint" id="custom-activity-hint">Ein eigener Name ersetzt die ausgewählte Aktivität.</p>
+                    <p class="field-error" th:if="${#fields.hasErrors('customActivity')}"
+                       th:errors="*{customActivity}"></p>
                 </div>
                 <div class="field">
                     <label class="label" for="minDurationMinutes">Mindestdauer (Minuten)</label>

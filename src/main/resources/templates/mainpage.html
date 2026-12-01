@@ -15,7 +15,7 @@
             <header class="summary">
                 <div class="summary__text">
                     <h1 id="results-heading" class="summary__title"
-                        th:text="${activity.label + ' in ' + locationName}">Spazieren gehen in Berlin</h1>
+                        th:text="${activityLabel + ' in ' + locationName}">Spazieren gehen in Berlin</h1>
                     <p class="summary__meta">
                         <span th:if="${result != null}" th:text="${result.periodLabel()}">Sa 22.11. – Mo 24.11.</span>
                         <span th:if="${dateError != null}">Zeitraum ungültig</span>
@@ -64,91 +64,7 @@
                     </div>
                 </dl>
 
-                <div class="timeline">
-                <div class="scale" aria-hidden="true">
-                    <span class="scale__track">
-                        <span class="scale__mark scale__mark--0">0</span>
-                        <span class="scale__mark scale__mark--6">6</span>
-                        <span class="scale__mark scale__mark--12">12</span>
-                        <span class="scale__mark scale__mark--18">18</span>
-                        <span class="scale__mark scale__mark--24">24 Uhr</span>
-                    </span>
-                </div>
-
-                <ol class="days">
-                    <li class="day" th:each="day : ${result.days()}">
-                        <h2 class="day__label">
-                            <span aria-hidden="true">
-                                <span class="day__weekday" th:text="${day.weekday()}">Sa</span>
-                                <span class="day__date" th:text="${day.dateLabel()}">22.11.</span>
-                                <span class="day__today" th:if="${day.today()}">heute</span>
-                            </span>
-                            <span class="visually-hidden" th:text="${day.label() + (day.today() ? ' (heute)' : '')}">Samstag, 22. November</span>
-                        </h2>
-
-                        <div class="band" aria-hidden="true">
-                            <span class="band__past" th:if="${day.pastPercent() != null}"
-                                  th:style="|width: ${day.pastPercent()}%|"></span>
-                            <span class="band__tick band__tick--6"></span>
-                            <span class="band__tick band__tick--12"></span>
-                            <span class="band__tick band__tick--18"></span>
-                            <span class="band__window" th:each="segment : ${day.segments()}"
-                                  th:classappend="${(segment.continuesBefore() ? 'from-before ' : '')
-                                                  + (segment.continuesAfter() ? 'into-next' : '')}"
-                                  th:style="|left: ${segment.offsetPercent()}%; width: ${segment.widthPercent()}%|"></span>
-                        </div>
-
-                        <ul class="day__windows" th:unless="${day.isEmpty()}">
-                            <li th:each="window : ${day.continuations()}">
-                                <p class="window window--continued">
-                                    <span class="window__range" th:text="${window.rangeLabel()}">Sa 19:00 – Mo 00:00</span>
-                                    <span class="window__duration" th:text="${window.durationLabel()}">29 Std.</span>
-                                    <span class="window__tag">Fortsetzung</span>
-                                </p>
-                            </li>
-                            <li th:each="window : ${day.windows()}">
-                                <details class="window" th:if="${window.hasWeather()}">
-                                    <summary class="window__head">
-                                        <span class="window__range" th:text="${window.rangeLabel()}">17:00–24:00</span>
-                                        <span class="window__duration" th:text="${window.durationLabel()}">7 Std.</span>
-                                        <span class="window__tag" th:if="${window.spansMidnight()}">über Mitternacht</span>
-                                        <span class="window__toggle">Wetter</span>
-                                    </summary>
-                                    <div class="window__body">
-                                        <p class="window__fit">Alle Wetterwünsche erfüllt</p>
-                                        <dl class="weather">
-                                            <div>
-                                                <dt>Temperatur</dt>
-                                                <dd th:text="${window.weather().temperature()}">12 bis 17 °C</dd>
-                                            </div>
-                                            <div>
-                                                <dt>Wind</dt>
-                                                <dd th:text="${window.weather().wind()}">5 bis 12 km/h</dd>
-                                            </div>
-                                            <div>
-                                                <dt>Niederschlag</dt>
-                                                <dd th:text="${window.weather().precipitation()}">0,0 mm/h</dd>
-                                            </div>
-                                        </dl>
-                                    </div>
-                                </details>
-                                <p class="window" th:unless="${window.hasWeather()}">
-                                    <span class="window__range" th:text="${window.rangeLabel()}">17:00–24:00</span>
-                                    <span class="window__duration" th:text="${window.durationLabel()}">7 Std.</span>
-                                    <span class="window__tag" th:if="${window.spansMidnight()}">über Mitternacht</span>
-                                </p>
-                            </li>
-                        </ul>
-                        <p class="day__none" th:if="${day.isEmpty()}">Kein passendes Zeitfenster</p>
-                    </li>
-                </ol>
-
-                <p class="legend">
-                    <span class="legend__item legend__item--window">passendes Zeitfenster</span>
-                    <span class="legend__item legend__item--past" th:if="${result.days()[0].pastPercent() != null}">vergangen</span>
-                    <span class="legend__item" th:text="${'Uhrzeiten in Ortszeit ' + locationName}">Uhrzeiten in Ortszeit Berlin</span>
-                </p>
-                </div>
+                <div th:replace="~{fragments/timeline :: timeline(${result}, ${locationName})}"></div>
             </th:block>
 
             <div class="empty"
@@ -166,7 +82,7 @@
                 </p>
                 <ul class="empty__ideas">
                     <li th:if="${startDate != minSearchDate or endDate != maxSearchDate}">
-                        <a th:href="@{/(locationId=${locationId}, activity=${activity.name()},
+                        <a th:href="@{/(locationId=${locationId}, activity=${activity.name()}, customActivity=${customActivity},
                                 minDurationMinutes=${minDurationMinutes},
                                 temperaturePreference=${temperaturePreference.name()},
                                 windPreference=${windPreference.name()},
@@ -174,7 +90,7 @@
                                 startDate=${minSearchDate}, endDate=${maxSearchDate})}">Alle sieben Vorhersagetage durchsuchen</a>
                     </li>
                     <li th:if="${minDurationMinutes > 30}">
-                        <a th:href="@{/(locationId=${locationId}, activity=${activity.name()},
+                        <a th:href="@{/(locationId=${locationId}, activity=${activity.name()}, customActivity=${customActivity},
                                 minDurationMinutes=${minDurationMinutes / 2},
                                 temperaturePreference=${temperaturePreference.name()},
                                 windPreference=${windPreference.name()},
@@ -218,6 +134,7 @@
                     </div>
                     <input type="hidden" name="locationId" th:value="${locationId}">
                     <input type="hidden" name="activity" th:value="${activity.name()}">
+                    <input type="hidden" name="customActivity" th:value="${customActivity}">
                     <input type="hidden" name="minDurationMinutes" th:value="${minDurationMinutes}">
                     <input type="hidden" name="temperaturePreference" th:value="${temperaturePreference.name()}">
                     <input type="hidden" name="windPreference" th:value="${windPreference.name()}">
@@ -256,15 +173,7 @@
                 </fieldset>
 
                 <div class="group">
-                    <div class="field">
-                        <label class="label" for="activity">Aktivität</label>
-                        <select id="activity" name="activity">
-                            <option th:each="option : ${activities}"
-                                    th:value="${option.name()}"
-                                    th:text="${option.label}"
-                                    th:selected="${option == activity}">Spazieren gehen</option>
-                        </select>
-                    </div>
+                    <div th:replace="~{fragments/planning :: activity(${activity}, ${customActivity})}"></div>
                     <div class="field">
                         <label class="label" for="minDurationMinutes">Mindestdauer (Minuten)</label>
                         <input type="number" id="minDurationMinutes" name="minDurationMinutes"

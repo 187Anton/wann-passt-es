@@ -367,8 +367,11 @@ legend.group__title {
 }
 
 input[type="text"],
+input[type="search"],
+input[type="url"],
 input[type="number"],
 input[type="date"],
+textarea,
 select {
     width: 100%;
     min-width: 0;
@@ -392,6 +395,7 @@ input::placeholder {
 }
 
 input:focus-visible,
+textarea:focus-visible,
 select:focus-visible {
     outline: 2px solid var(--harbor);
     outline-offset: 0;
@@ -1339,5 +1343,196 @@ body.is-loading .planner__results {
     *::before,
     *::after {
         transition-duration: 0.01ms !important;
+    }
+}
+
+/* ---------- Location comparison and group planning ---------- */
+
+.form-sections,
+.comparison-layout,
+.lobby-layout,
+.lobby-sidebar {
+    display: grid;
+    align-items: start;
+    gap: var(--s5);
+    min-width: 0;
+}
+
+.comparison-layout > *,
+.lobby-layout > * {
+    min-width: 0;
+}
+
+.comparison-layout--draft {
+    max-width: 42rem;
+}
+
+.selected-places > li,
+.participant-list > li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s2);
+}
+
+.selected-places > li + li,
+.participant-list > li + li {
+    border-top: 1px solid var(--haze);
+}
+
+.participant-list > li {
+    padding-block: var(--s2);
+}
+
+.participant-list > li span {
+    color: var(--slate);
+}
+
+.place-options .location-choice {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.place-options .location-choice:hover {
+    background: var(--sky);
+}
+
+.place-options li + li {
+    border-top: 1px solid var(--haze);
+}
+
+.comparison-results {
+    display: grid;
+    gap: var(--s6);
+}
+
+.weather-ranking,
+.meeting-places {
+    list-style: decimal inside;
+}
+
+.weather-ranking li,
+.meeting-places li {
+    padding: var(--s3) var(--s2);
+    border-top: 1px solid var(--haze);
+}
+
+.weather-ranking li::marker,
+.meeting-places li::marker {
+    color: var(--slate);
+    font-variant-numeric: tabular-nums;
+}
+
+.ranking-place,
+.meeting-places h3 {
+    display: inline;
+}
+
+.ranking-place a {
+    font-weight: 600;
+}
+
+.ranking-place .hint {
+    margin-inline-start: var(--s1);
+}
+
+.ranking-time {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s2);
+    margin-block-start: var(--s1);
+    font-variant-numeric: tabular-nums;
+}
+
+.place-links,
+.lobby-actions,
+.group-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s3);
+}
+
+.place-result {
+    border-top: 1px solid var(--haze);
+    padding-block-start: var(--s4);
+    scroll-margin-top: var(--s4);
+}
+
+.place-results:not(:has(> :target)) > :not(.place-result--default),
+.place-results:has(> :target) > :not(:target) {
+    display: none;
+}
+
+.place-result:target > h3 {
+    color: var(--harbor);
+}
+
+.group-feedback {
+    margin-block-end: var(--s4);
+}
+
+.invite-panel .field {
+    justify-items: start;
+}
+
+.invite-panel textarea {
+    overflow-wrap: anywhere;
+    resize: vertical;
+}
+
+.invite-qr {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--haze);
+    border-radius: var(--r-control);
+}
+
+.participant-distances {
+    display: grid;
+    gap: var(--s1);
+    margin-top: var(--s2);
+}
+
+.participant-distances > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s3);
+    color: var(--slate);
+}
+
+.participant-distances dd {
+    font-variant-numeric: tabular-nums;
+}
+
+.lobby-actions .button:disabled {
+    color: var(--slate);
+    background: var(--haze);
+    cursor: default;
+    transform: none;
+    text-decoration: none;
+}
+
+@media (min-width: 960px) {
+    .comparison-layout:not(.comparison-layout--draft) {
+        grid-template-columns: 320px minmax(0, 1fr);
+    }
+
+    .comparison-layout:not(.comparison-layout--draft) > form {
+        grid-area: 1 / 1;
+    }
+
+    .lobby-layout:not(.lobby-layout--guest) {
+        grid-template-columns: minmax(0, 1fr) 320px;
+    }
+
+    .lobby-layout:not(:has(.lobby-main)) .lobby-sidebar {
+        grid-column: 1 / -1;
+        grid-template-columns: 320px minmax(0, 1fr);
     }
 }
