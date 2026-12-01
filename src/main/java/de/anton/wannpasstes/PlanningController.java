@@ -369,8 +369,8 @@ public class PlanningController {
     /**
      * Absolute join link based on the address of the current request. Behind a
      * proxy or tunnel, {@code X-Forwarded-Host/-Proto/-Port/-Prefix} are
-     * applied by Spring's {@code ForwardedHeaderFilter}
-     * ({@code server.forward-headers-strategy=framework}), so the link uses the
+     * applied by Spring's {@code ForwardedHeaderFilter} (see
+     * {@link WebConfiguration}), so the link uses the
      * address the host's browser used. No address is configured anywhere.
      */
     static String joinUrl(Planning planning) {

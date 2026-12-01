@@ -88,12 +88,12 @@
         </select>
     </div>
     <div class="field" data-custom-name>
-        <label class="label" for="activityName">Name der eigenen Aktivität</label>
+        <label class="label" for="activityName">Eigene Bezeichnung</label>
         <input type="text" id="activityName" name="activityName" maxlength="60" autocomplete="off"
                th:value="${activityName}" placeholder="z. B. Grillen"
                th:attr="aria-invalid=${activityNameError != null} ? 'true' : null"
                aria-describedby="activityName-hint">
-        <p id="activityName-hint" class="hint">Gilt bei „Eigene Aktivität“. Was passt, legen die Wetterwünsche fest.</p>
+        <p id="activityName-hint" class="hint">Name für „Eigene Aktivität …“, z. B. Grillen. Was passt, legen die Wetterwünsche fest.</p>
         <p class="field-error" th:if="${activityNameError != null}" th:text="${activityNameError}"></p>
     </div>
     <details class="templates" th:if="${templateLinks != null}">

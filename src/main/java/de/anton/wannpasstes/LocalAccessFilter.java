@@ -22,10 +22,10 @@ import java.util.List;
  * planning ({@code /plans/...}), static resources and error pages.
  * <p>
  * A request counts as local if it comes from a loopback address and carries no
- * proxy headers. With {@code server.forward-headers-strategy=framework} the
- * remote address of a proxied request is already the client's address from
- * {@code X-Forwarded-For}; the remaining header checks also cover setups
- * without that filter. Can be switched off with
+ * proxy headers. After the {@code ForwardedHeaderFilter} (see
+ * {@link WebConfiguration}) the remote address of a proxied request is already
+ * the client's address from {@code X-Forwarded-For}; the header checks also
+ * cover setups without that filter. Can be switched off with
  * {@code app.local-only-pages=false}.
  */
 @Component

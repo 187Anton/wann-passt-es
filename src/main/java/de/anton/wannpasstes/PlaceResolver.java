@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -21,8 +22,8 @@ import java.util.regex.Pattern;
  * postal codes in the local {@link PostalCodeCatalog}.
  * <p>
  * An input without qualifier is only taken directly if it is unambiguous:
- * exactly one result, or exactly one result in Germany, Austria or Switzerland
- * whose name matches the input. Otherwise the candidates are returned so the
+ * exactly one result, or one result in Germany, Austria or Switzerland whose
+ * name matches the input and that is the only or clearly the largest such place. Otherwise the candidates are returned so the
  * user can choose; each candidate's {@link Place#canonicalText()} (or postal
  * code with name) resolves directly when submitted again.
  */
@@ -33,6 +34,7 @@ public class PlaceResolver {
     static final int MAX_CHOICES = 6;
 
     private static final int SEARCH_COUNT = 10;
+    private static final long DOMINANCE_FACTOR = 5;
     private static final Set<String> HOME_COUNTRIES = Set.of("DE", "AT", "CH");
     private static final Pattern POSTAL_CODE = Pattern.compile("(\\d{4,5})(?:\\s+(.+))?");
     /** A postal place counts as the same town as a geocoding result within this distance. */
@@ -120,7 +122,8 @@ public class PlaceResolver {
             qualifier = text.substring(comma + 1).strip().toLowerCase(Locale.GERMAN);
         }
 
-        List<Place> places = toPlaces(geocodingClient.search(name, SEARCH_COUNT));
+        List<GeocodingResponse.Location> locations = geocodingClient.search(name, SEARCH_COUNT);
+        List<Place> places = toPlaces(locations);
 
         if (qualifier != null && !qualifier.isEmpty()) {
             String wanted = qualifier;
@@ -138,13 +141,9 @@ public class PlaceResolver {
         if (places.size() == 1) {
             return new Found(places.getFirst());
         }
-        String wanted = name.toLowerCase(Locale.GERMAN);
-        List<Place> exactAtHome = places.stream()
-                .filter(place -> place.name().toLowerCase(Locale.GERMAN).equals(wanted))
-                .filter(place -> HOME_COUNTRIES.contains(place.countryCode()))
-                .toList();
-        if (exactAtHome.size() == 1) {
-            return new Found(exactAtHome.getFirst());
+        Optional<Place> dominant = dominantHomeMatch(name, locations);
+        if (dominant.isPresent()) {
+            return new Found(dominant.get());
         }
 
         // Candidates in Germany, Austria and Switzerland first; one choice per distinct text.
@@ -153,6 +152,34 @@ public class PlaceResolver {
                 .sorted(Comparator.comparing((Place place) -> !HOME_COUNTRIES.contains(place.countryCode())))
                 .forEach(place -> choices.putIfAbsent(place.canonicalText(), new Choice(place.canonicalText(), place)));
         return new Ambiguous(choices.values().stream().limit(MAX_CHOICES).toList());
+    }
+
+    /**
+     * The place in Germany, Austria or Switzerland whose name equals the input,
+     * if it is clearly the largest of all places there whose name contains the
+     * input (at least {@value #DOMINANCE_FACTOR} times the population of the
+     * next one): "Rostock" means Rostock in Mecklenburg-Vorpommern, not the
+     * village in Styria, but "Neustadt" stays ambiguous because of places such
+     * as "Neustadt (Eichsfeld)" or "Bad Neustadt an der Saale".
+     */
+    private static Optional<Place> dominantHomeMatch(String name, List<GeocodingResponse.Location> locations) {
+        String wanted = name.toLowerCase(Locale.GERMAN);
+        List<GeocodingResponse.Location> similar = locations.stream()
+                .filter(location -> location.name() != null && location.name().toLowerCase(Locale.GERMAN).contains(wanted))
+                .filter(location -> HOME_COUNTRIES.contains(location.countryCode()))
+                .sorted(Comparator.comparingLong(PlaceResolver::population).reversed())
+                .toList();
+        if (similar.isEmpty() || !similar.getFirst().name().toLowerCase(Locale.GERMAN).equals(wanted)) {
+            return Optional.empty();
+        }
+        if (similar.size() > 1 && population(similar.get(0)) < DOMINANCE_FACTOR * population(similar.get(1))) {
+            return Optional.empty();
+        }
+        return toPlaces(List.of(similar.getFirst())).stream().findFirst();
+    }
+
+    private static long population(GeocodingResponse.Location location) {
+        return location.population() == null ? 0 : location.population();
     }
 
     /** Best effort: the geocoding location with the same name close to the postal place. */

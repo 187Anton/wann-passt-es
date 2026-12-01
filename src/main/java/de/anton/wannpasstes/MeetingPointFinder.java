@@ -34,7 +34,6 @@ public class MeetingPointFinder {
     static final double AREA_SHARE = 0.35;
     static final double MIN_AREA_KM = 20;
     static final double MAX_AREA_KM = 400;
-    private static final int CENTRE_ITERATIONS = 20_000;
 
     /** A start place given by its coordinates. */
     public record Origin(double latitude, double longitude) {
@@ -118,32 +117,69 @@ public class MeetingPointFinder {
     }
 
     /**
-     * Approximates the point with the smallest maximum distance to all origins
-     * (Bădoiu–Clarkson: repeatedly step towards the farthest origin with a
-     * shrinking step). Works in a local equirectangular projection, which is
-     * accurate enough for groups within a few hundred kilometres.
+     * The point with the smallest maximum distance to all origins: the centre
+     * of the smallest circle enclosing them. That circle is defined by two of
+     * the origins (as diameter) or by three (circumcircle), so all pairs and
+     * triples are checked, which is exact and fast for small groups. Works in a
+     * local equirectangular projection (kilometres), which is accurate enough
+     * for groups within a few hundred kilometres.
      */
     static double[] fairCentre(List<Origin> origins) {
         double referenceLatitude = origins.stream().mapToDouble(Origin::latitude).average().orElse(0);
-        double scale = Math.cos(Math.toRadians(referenceLatitude));
-        double x = origins.stream().mapToDouble(origin -> origin.longitude() * scale).average().orElse(0);
-        double y = origins.stream().mapToDouble(Origin::latitude).average().orElse(0);
+        double kmPerDegreeLatitude = Math.toRadians(GeoDistance.EARTH_RADIUS_KM);
+        double kmPerDegreeLongitude = kmPerDegreeLatitude * Math.cos(Math.toRadians(referenceLatitude));
+        int n = origins.size();
+        double[] xs = new double[n];
+        double[] ys = new double[n];
+        for (int i = 0; i < n; i++) {
+            xs[i] = origins.get(i).longitude() * kmPerDegreeLongitude;
+            ys[i] = origins.get(i).latitude() * kmPerDegreeLatitude;
+        }
 
-        for (int i = 1; i <= CENTRE_ITERATIONS; i++) {
-            Origin farthest = null;
-            double farthestDistance = -1;
-            for (Origin origin : origins) {
-                double dx = origin.longitude() * scale - x;
-                double dy = origin.latitude() - y;
-                double distance = dx * dx + dy * dy;
-                if (distance > farthestDistance) {
-                    farthestDistance = distance;
-                    farthest = origin;
+        double[] best = {xs[0], ys[0], 0};
+        if (n > 1) {
+            best = null;
+            for (int i = 0; i < n; i++) {
+                for (int j = i + 1; j < n; j++) {
+                    best = smaller(best, enclosing(xs, ys,
+                            (xs[i] + xs[j]) / 2, (ys[i] + ys[j]) / 2));
+                    for (int k = j + 1; k < n; k++) {
+                        double[] centre = circumcentre(xs[i], ys[i], xs[j], ys[j], xs[k], ys[k]);
+                        if (centre != null) {
+                            best = smaller(best, enclosing(xs, ys, centre[0], centre[1]));
+                        }
+                    }
                 }
             }
-            x += (farthest.longitude() * scale - x) / (i + 1);
-            y += (farthest.latitude() - y) / (i + 1);
         }
-        return new double[] {y, scale == 0 ? x : x / scale};
+        double longitude = kmPerDegreeLongitude == 0 ? origins.getFirst().longitude() : best[0] / kmPerDegreeLongitude;
+        return new double[] {best[1] / kmPerDegreeLatitude, longitude};
+    }
+
+    /** Centre and radius of the circle around (x, y) that just encloses all points. */
+    private static double[] enclosing(double[] xs, double[] ys, double x, double y) {
+        double radius = 0;
+        for (int i = 0; i < xs.length; i++) {
+            radius = Math.max(radius, Math.hypot(xs[i] - x, ys[i] - y));
+        }
+        return new double[] {x, y, radius};
+    }
+
+    private static double[] smaller(double[] current, double[] candidate) {
+        return current == null || candidate[2] < current[2] - 1e-9 ? candidate : current;
+    }
+
+    /** Centre of the circle through three points, or {@code null} if they are on one line. */
+    private static double[] circumcentre(double ax, double ay, double bx, double by, double cx, double cy) {
+        double d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+        if (Math.abs(d) < 1e-9) {
+            return null;
+        }
+        double a2 = ax * ax + ay * ay;
+        double b2 = bx * bx + by * by;
+        double c2 = cx * cx + cy * cy;
+        return new double[] {
+                (a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / d,
+                (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / d};
     }
 }

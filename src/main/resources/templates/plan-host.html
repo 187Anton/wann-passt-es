@@ -38,11 +38,11 @@
                 </div>
                 <div class="notice notice--warning" th:if="${joinUrlIsLocal}" role="status">
                     <p class="notice__title">Dieser Link funktioniert nur auf diesem Rechner</p>
-                    <p>
-                        Du hast die App über <span th:text="${joinUrl.substring(0, joinUrl.indexOf('/plans/'))}">http://localhost:8080</span>
+                    <p th:with="localBase=${joinUrl.substring(0, joinUrl.indexOf('/plans/'))}">
+                        Du hast die App über <span th:text="${localBase}">http://localhost:8080</span>
                         geöffnet. Damit andere Geräte beitreten können, starte einen Tunnel
-                        (z. B. <code>cloudflared tunnel --url http://localhost:8080</code>) und öffne diese Seite
-                        über die Tunnel-Adresse. Link und QR-Code passen sich dann an.
+                        (z. B. <code th:text="${'cloudflared tunnel --url ' + localBase}">cloudflared tunnel --url http://localhost:8080</code>)
+                        und öffne diese Seite über die Tunnel-Adresse. Link und QR-Code passen sich dann an.
                     </p>
                 </div>
             </div>

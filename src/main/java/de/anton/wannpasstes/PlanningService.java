@@ -271,7 +271,7 @@ public class PlanningService {
     @Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT1M")
     @Transactional
     public int deleteExpired() {
-        List<Planning> expired = plannings.findByExpiresAtBefore(clock.instant());
+        List<Planning> expired = plannings.findByExpiresAtLessThanEqual(clock.instant());
         if (expired.isEmpty()) {
             return 0;
         }

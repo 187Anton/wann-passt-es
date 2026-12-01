@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface PlanningRepository extends JpaRepository<Planning, String> {
 
-    List<Planning> findByExpiresAtBefore(Instant time);
+    List<Planning> findByExpiresAtLessThanEqual(Instant time);
 }

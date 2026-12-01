@@ -31,6 +31,7 @@ public class CompareController {
     static final int MAX_PLACES = 5;
     static final String VIEW = "compare";
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CompareController.class);
     private static final DateTimeFormatter GERMAN_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
     private final PlaceResolver placeResolver;
@@ -161,6 +162,7 @@ public class CompareController {
                     comparison = comparisonService.compare(places, period, temperaturePreference,
                             windPreference, precipitationPreference, minDurationMinutes, now);
                 } catch (RestClientException exception) {
+                    log.warn("Weather comparison failed: {}", exception.getMessage());
                     weatherError = "Die Wetterdaten konnten nicht geladen werden. Bitte versuche es später erneut.";
                     status = HttpServletResponse.SC_SERVICE_UNAVAILABLE;
                 }
